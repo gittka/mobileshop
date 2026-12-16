@@ -56,7 +56,7 @@ jobs:
 
       - name: Upload build reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: surefire-reports
           path: "*/target/surefire-reports/*.xml"
@@ -86,7 +86,7 @@ jobs:
         run: npm run build -- --configuration production
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-dist
           path: frontend/dist/marketplace-frontend/browser
