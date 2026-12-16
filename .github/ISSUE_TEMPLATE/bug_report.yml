@@ -1,0 +1,78 @@
+name: Bug report
+description: Report a defect in a service, the gateway, or the frontend
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the system is affected?
+      options:
+        - api-gateway
+        - identity-service
+        - user-service
+        - store-service
+        - catalog-service
+        - order-service
+        - payment-service
+        - messaging-service
+        - review-service
+        - notification-service
+        - admin-service
+        - common
+        - frontend
+        - infra (docker-compose / nginx / kafka / …)
+    required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - blocker
+        - major
+        - minor
+        - nit
+    required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should happen?
+    required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What actually happens?
+    required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps
+      description: Minimal, deterministic steps (or a failing test).
+      placeholder: "1. Go to … / 2. Run … / 3. See …"
+    required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: "Service logs, request/response, curl commands, `docker compose ps` output, git ref, OS, Java/Node version…"
+      render: markdown
+    required: false
+
+  - type: checkboxes
+    id: attested
+    attributes:
+      label: Attestation
+      options:
+        - label: I have checked that the behavior is still reproducible on the latest `main` branch.
+          checked: true
+        - label: The bug report does not contain any secret or real PII.
+          checked: true
+    required: true

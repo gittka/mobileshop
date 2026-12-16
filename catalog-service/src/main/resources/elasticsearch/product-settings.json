@@ -1,0 +1,54 @@
+{
+  "analysis": {
+    "analyzer": {
+      "product_analyzer": {
+        "type": "custom",
+        "tokenizer": "standard",
+        "filter": ["lowercase", "asciifolding", "product_synonyms", "product_stemmer"]
+      },
+      "autocomplete_analyzer": {
+        "type": "custom",
+        "tokenizer": "autocomplete_tokenizer",
+        "filter": ["lowercase", "asciifolding"]
+      },
+      "autocomplete_search_analyzer": {
+        "type": "custom",
+        "tokenizer": "standard",
+        "filter": ["lowercase", "asciifolding"]
+      }
+    },
+    "tokenizer": {
+      "autocomplete_tokenizer": {
+        "type": "edge_ngram",
+        "min_gram": 2,
+        "max_gram": 20,
+        "token_chars": ["letter", "digit"]
+      }
+    },
+    "filter": {
+      "product_synonyms": {
+        "type": "synonym_graph",
+        "synonyms": [
+          "tshirt,t-shirt,tee,tee shirt",
+          "sneaker,trainer,athletic shoe,running shoe",
+          "jeans,denim,denims",
+          "sweater,jumper,pullover",
+          "hoodie,hooded sweatshirt",
+          "bag,handbag,purse,tote",
+          "watch,timepiece,wristwatch"
+        ],
+        "updateable": true
+      },
+      "product_stemmer": {
+        "type": "stemmer",
+        "language": "english"
+      }
+    }
+  },
+  "index": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "refresh_interval": "30s",
+    "max_result_window": 10000
+  }
+}

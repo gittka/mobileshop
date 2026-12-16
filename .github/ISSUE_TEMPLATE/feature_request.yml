@@ -1,0 +1,44 @@
+name: Feature request
+description: Propose a new feature or improvement
+title: "[FEATURE] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / motivation
+      description: What problem does this solve? For whom?
+    required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How should it behave? Sketch endpoints/events/UI if relevant.
+    required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    required: false
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Affected scope
+      options:
+        - backend only
+        - frontend only
+        - backend + frontend
+        - infra / docker
+    required: true
+
+  - type: checkboxes
+    id: attested
+    attributes:
+      label: Attestation
+      options:
+        - label: I understand a feature request may be split, re-scoped, or rejected with rationale.
+          checked: true
+    required: true

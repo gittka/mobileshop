@@ -1,0 +1,29 @@
+# Frontend build context (docker-compose: context: ./frontend, dockerfile: Dockerfile)
+#
+# The Dockerfile runs `COPY . .` into the node builder stage, then builds in
+# the container. Excluding dev tooling and prior build output keeps the build
+# context small and fast, and prevents a stale host `dist/` from leaking in.
+
+# Node
+node_modules
+.pnp
+.pnp.js
+
+# Prior build output (rebuilt inside the container from src/)
+dist
+.angular
+
+# Git / editor / OS
+.git
+.gitignore
+.idea
+.vscode
+.DS_Store
+
+# Secrets & local config that must not be baked into the image
+.env
+.env.*
+
+# This file and local notes
+.dockerignore
+*.md

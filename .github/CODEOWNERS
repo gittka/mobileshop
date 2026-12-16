@@ -1,0 +1,18 @@
+# Default owner: whoever is pushing. Replace with real GitHub logins
+# (e.g. @gittka) once the team / maintainers are defined.
+* @gittka
+
+# Infra & orchestration
+/docker-compose.yml @gittka
+/nginx/ @gittka
+/init-scripts/ @gittka
+
+# Shared kernel (DTOs, exceptions, events, utils) — every service depends on it
+/common/ @gittka
+
+# Build / CI
+/pom.xml @gittka
+/.github/ @gittka
+
+# Frontend
+/frontend/ @gittka

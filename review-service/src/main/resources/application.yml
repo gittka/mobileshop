@@ -1,0 +1,58 @@
+server:
+  port: 8088
+
+spring:
+  application:
+    name: review-service
+  datasource:
+    url: jdbc:postgresql://postgres:5432/review_db
+    username: ${DB_USERNAME:review_user}
+    password: ${DB_PASSWORD:review_pass}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.trusted.packages: "*"
+    consumer:
+      group-id: review-service
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.value.default.type: com.marketplace.common.event.BaseEvent
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+
+catalog:
+  service:
+    url: ${CATALOG_SERVICE_URL:http://catalog-service:8084}
+order:
+  service:
+    url: ${ORDER_SERVICE_URL:http://order-service:8085}
+store:
+  service:
+    url: ${STORE_SERVICE_URL:http://store-service:8083}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

@@ -1,0 +1,38 @@
+# Root build context for 11 Spring Boot microservices
+# (docker-compose: context: ., dockerfile: <service>/Dockerfile)
+#
+# Each backend Dockerfile copies the root pom.xml, the common module, and its own
+# service module, then runs `mvn clean package`. Excluding heavy unrelated trees
+# (like frontend node_modules and dist) prevents massive Docker context transfers.
+
+# Frontend
+frontend/node_modules
+frontend/.angular
+frontend/dist
+
+# IDE & Editor
+.idea
+.vscode
+*.iml
+.DS_Store
+
+# Git
+.git
+.gitignore
+
+# Secrets & environment files
+.env
+.env.local
+.env.*
+
+# Documentation & diagrams
+docs/
+architecture/
+*.md
+init-scripts/
+nginx/
+
+# Local target folders and Maven build artifacts on host (rebuilt inside container)
+**/target
+target
+*.log

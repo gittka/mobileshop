@@ -1,0 +1,50 @@
+# Build stage
+FROM maven:3.9.6-eclipse-temurin-21 AS builder
+
+WORKDIR /app
+
+# Copy parent pom first for dependency resolution
+COPY pom.xml .
+COPY common/pom.xml common/
+COPY catalog-service/pom.xml catalog-service/
+
+# Download dependencies (cached layer)
+RUN mvn dependency:go-offline -pl catalog-service -am -B
+
+# Copy source code
+COPY common/src common/src
+COPY catalog-service/src catalog-service/src
+
+# Build the application
+RUN mvn clean package -pl catalog-service -am -DskipTests -B
+
+# Runtime stage
+FROM eclipse-temurin:21-jre-alpine
+
+WORKDIR /app
+
+# Create non-root user
+RUN addgroup -g 1000 -S appgroup && \
+    adduser -u 1000 -S appuser -G appgroup
+
+# Install dumb-init (signal handling) and curl (health checks)
+RUN apk add --no-cache dumb-init curl
+
+# Copy jar from builder
+COPY --from=builder /app/catalog-service/target/*.jar app.jar
+
+# Change ownership
+RUN chown -R appuser:appgroup /app
+
+USER appuser
+
+# Expose port
+EXPOSE 8084
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:8084/actuator/health || exit 1
+
+# Run with dumb-init
+ENTRYPOINT ["dumb-init", "--"]
+CMD ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]

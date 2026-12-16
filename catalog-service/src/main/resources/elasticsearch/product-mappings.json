@@ -1,0 +1,73 @@
+{
+  "properties": {
+    "id": { "type": "keyword" },
+    "storeId": { "type": "keyword" },
+    "categoryId": { "type": "keyword" },
+    "brandId": { "type": "keyword" },
+    "name": {
+      "type": "text",
+      "analyzer": "product_analyzer",
+      "search_analyzer": "product_analyzer",
+      "fields": {
+        "keyword": { "type": "keyword" },
+        "autocomplete": { "type": "text", "analyzer": "autocomplete_analyzer", "search_analyzer": "autocomplete_search_analyzer" }
+      }
+    },
+    "description": {
+      "type": "text",
+      "analyzer": "product_analyzer",
+      "search_analyzer": "product_analyzer"
+    },
+    "shortDescription": {
+      "type": "text",
+      "analyzer": "product_analyzer",
+      "search_analyzer": "product_analyzer"
+    },
+    "sku": { "type": "keyword" },
+    "slug": { "type": "keyword" },
+    "status": { "type": "keyword" },
+    "visibility": { "type": "keyword" },
+    "basePrice": { "type": "double" },
+    "currency": { "type": "keyword" },
+    "requiresShipping": { "type": "boolean" },
+    "trackInventory": { "type": "boolean" },
+    "totalInventory": { "type": "integer" },
+    "variants": {
+      "type": "nested",
+      "properties": {
+        "id": { "type": "keyword" },
+        "sku": { "type": "keyword" },
+        "name": {
+          "type": "text",
+          "analyzer": "product_analyzer",
+          "search_analyzer": "product_analyzer",
+          "fields": { "keyword": { "type": "keyword" } }
+        },
+        "price": { "type": "double" },
+        "inventoryQuantity": { "type": "integer" },
+        "status": { "type": "keyword" },
+        "attributes": {
+          "type": "nested",
+          "properties": {
+            "name": { "type": "keyword" },
+            "value": { "type": "text", "analyzer": "product_analyzer" },
+            "attributeType": { "type": "keyword" },
+            "isFilterable": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "attributes": {
+      "type": "nested",
+      "properties": {
+        "name": { "type": "keyword" },
+        "value": { "type": "text", "analyzer": "product_analyzer" },
+        "attributeType": { "type": "keyword" },
+        "isFilterable": { "type": "boolean" }
+      }
+    },
+    "publishedAt": { "type": "date" },
+    "createdAt": { "type": "date" },
+    "updatedAt": { "type": "date" }
+  }
+}

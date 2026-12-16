@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation & launch guide
+    url: https://github.com/gittka/mobileshop/wiki
+    about: Architecture, ports, launch guide, known limitations.
