@@ -29,7 +29,7 @@
         <flyway.version>10.15.0</flyway.version>
         <minio.version>8.5.11</minio.version>
         <kafka.version>3.6.1</kafka.version>
-        <resilience4j.version>2.2.0</resilience4j.version>
+        <resilience4j.version>2.4.0</resilience4j.version>
         <micrometer.version>1.12.4</micrometer.version>
     </properties>
 
