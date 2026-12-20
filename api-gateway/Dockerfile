@@ -5,6 +5,16 @@ WORKDIR /app
 # Copy parent pom first
 COPY pom.xml .
 COPY common/pom.xml common/
+COPY identity-service/pom.xml identity-service/
+COPY user-service/pom.xml user-service/
+COPY store-service/pom.xml store-service/
+COPY catalog-service/pom.xml catalog-service/
+COPY order-service/pom.xml order-service/
+COPY payment-service/pom.xml payment-service/
+COPY messaging-service/pom.xml messaging-service/
+COPY review-service/pom.xml review-service/
+COPY notification-service/pom.xml notification-service/
+COPY admin-service/pom.xml admin-service/
 COPY api-gateway/pom.xml api-gateway/
 
 # Download dependencies

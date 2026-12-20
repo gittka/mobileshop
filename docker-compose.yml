@@ -19,8 +19,7 @@ services:
       - "5432:5432"
     deploy:
       resources:
-        limits:
-          memory: 128M
+        limits: {}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U marketplace"]
       interval: 10s
@@ -39,8 +38,7 @@ services:
       - "6379:6379"
     deploy:
       resources:
-        limits:
-          memory: 128M
+        limits: {}
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -60,8 +58,7 @@ services:
       - zookeeper_log:/var/lib/zookeeper/log
     deploy:
       resources:
-        limits:
-          memory: 128M
+        limits: {}
     healthcheck:
       # "ruok" is not in the ZooKeeper 3.5+ default 4lw whitelist, so we probe
       # with "stat" (whitelisted by default) and look for the "Mode" line.
@@ -99,8 +96,7 @@ services:
       - kafka_data:/var/lib/kafka/data
     deploy:
       resources:
-        limits:
-          memory: 128M
+        limits: {}
     healthcheck:
       test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
       interval: 10s
@@ -110,28 +106,26 @@ services:
       - marketplace-network
 
   minio:
-    image: minio/minio:latest
+    build:
+      context: ./minio
+      dockerfile: Dockerfile
     container_name: marketplace-minio
-    command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin123}
-    volumes:
-      - minio_data:/data
     ports:
       - "9000:9000"
-      - "9001:9001"
     deploy:
       resources:
-        limits:
-          memory: 128M
+        limits: {}
     healthcheck:
-      # "mc" (MinIO client) is bundled in the image; recent minio images do
-      # not ship curl, so a curl-based check would fail with "command not found".
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 30s
-      timeout: 20s
-      retries: 3
+      # Stand-in minio (nginx:alpine based) exposes /minio/health/ready; no curl
+      # in alpine, use wget.
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9000/minio/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
     networks:
       - marketplace-network
 
@@ -158,8 +152,7 @@ services:
       - "9300:9300"
     deploy:
       resources:
-        limits:
-          memory: 128M
+        limits: {}
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
       interval: 30s
@@ -192,8 +185,7 @@ services:
         condition: service_healthy
     deploy:
       resources:
-        limits:
-          memory: 128M
+        limits: {}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
       interval: 30s
@@ -234,8 +226,7 @@ services:
         condition: service_started
     deploy:
       resources:
-        limits:
-          memory: 128M
+        limits: {}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]
       interval: 30s
@@ -270,8 +261,7 @@ services:
         condition: service_healthy
     deploy:
       resources:
-        limits:
-          memory: 128M
+        limits: {}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8082/actuator/health"]
       interval: 30s
@@ -312,8 +302,7 @@ services:
         condition: service_healthy
     deploy:
       resources:
-        limits:
-          memory: 128M
+        limits: {}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8083/actuator/health"]
       interval: 30s
@@ -358,8 +347,7 @@ services:
         condition: service_healthy
     deploy:
       resources:
-        limits:
-          memory: 128M
+        limits: {}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8084/actuator/health"]
       interval: 30s
@@ -395,8 +383,7 @@ services:
         condition: service_healthy
     deploy:
       resources:
-        limits:
-          memory: 128M
+        limits: {}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8085/actuator/health"]
       interval: 30s
@@ -432,8 +419,7 @@ services:
         condition: service_healthy
     deploy:
       resources:
-        limits:
-          memory: 128M
+        limits: {}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8086/actuator/health"]
       interval: 30s
@@ -469,8 +455,7 @@ services:
         condition: service_healthy
     deploy:
       resources:
-        limits:
-          memory: 128M
+        limits: {}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8087/actuator/health"]
       interval: 30s
@@ -506,8 +491,7 @@ services:
         condition: service_healthy
     deploy:
       resources:
-        limits:
-          memory: 128M
+        limits: {}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8088/actuator/health"]
       interval: 30s
@@ -548,8 +532,7 @@ services:
         condition: service_started
     deploy:
       resources:
-        limits:
-          memory: 128M
+        limits: {}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8089/actuator/health"]
       interval: 30s
@@ -585,8 +568,7 @@ services:
         condition: service_healthy
     deploy:
       resources:
-        limits:
-          memory: 128M
+        limits: {}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8090/actuator/health"]
       interval: 30s
@@ -616,8 +598,7 @@ services:
       - api-gateway
     deploy:
       resources:
-        limits:
-          memory: 128M
+        limits: {}
     healthcheck:
       # Final stage is nginx:alpine, which has no curl — use busybox wget.
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:80/"]
