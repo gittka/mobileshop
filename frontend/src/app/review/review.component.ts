@@ -19,51 +19,54 @@ import { EmptyStateComponent } from '../shared/ui/empty-state.component';
   standalone: true,
   imports: [CommonModule, FormsModule, MatCardModule, MatButtonModule, MatProgressSpinnerModule, MatFormFieldModule, MatInputModule, RatingStars, EmptyStateComponent],
   template: `
-    <div class="space-y-4">
-      <h1 class="text-2xl font-bold">Avis</h1>
+    <div class="max-w-[800px] mx-auto space-y-6">
+      <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">Avis</h1>
 
-      <div class="flex items-center gap-6" *ngIf="stats()">
-        <div class="text-center">
-          <div class="text-4xl font-bold">{{ stats()!.averageRating.toFixed(1) }}</div>
-          <app-rating [value]="stats()!.averageRating"></app-rating>
-          <div class="text-sm text-gray-500">{{ stats()!.reviewCount }} avis</div>
-        </div>
-        <div class="space-y-1">
-          <div class="flex items-center gap-2 text-sm" *ngFor="let n of dist()">
-            <span class="w-4">{{ n.stars }}★</span>
-            <div class="flex-1 h-2 bg-slate-100 rounded"><div class="h-2 bg-amber-400 rounded" [style.width.%]="n.pct"></div></div>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6" *ngIf="stats()">
+        <div class="flex flex-col sm:flex-row items-center gap-6">
+          <div class="text-center shrink-0">
+            <div class="text-5xl font-extrabold text-slate-900">{{ stats()!.averageRating.toFixed(1) }}</div>
+            <app-rating [value]="stats()!.averageRating"></app-rating>
+            <div class="text-sm text-slate-500 mt-1">{{ stats()!.reviewCount }} avis</div>
+          </div>
+          <div class="flex-1 w-full space-y-1.5">
+            <div class="flex items-center gap-2.5 text-sm text-slate-600" *ngFor="let n of dist()">
+              <span class="w-4 text-right font-medium">{{ n.stars }}★</span>
+              <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-amber-400 rounded-full" [style.width.%]="n.pct"></div></div>
+              <span class="w-8 text-xs text-slate-400">{{ n.pct }}%</span>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- Form -->
-      <mat-card class="p-4" *ngIf="!loading()">
-        <div class="font-semibold mb-3">Laisser un avis</div>
-        <app-rating [value]="rating" [interactive]="true" (ratingChange)="rating = $event" [size]="1.4"></app-rating>
-        <mat-form-field appearance="outline" class="w-full mt-2">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5" *ngIf="!loading()">
+        <div class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">Laisser un avis</div>
+        <app-rating [value]="rating" [interactive]="true" (ratingChange)="rating = $event" [size]="1.5"></app-rating>
+        <mat-form-field appearance="outline" class="w-full mt-3">
           <mat-label>Votre commentaire</mat-label>
-          <textarea matInput [(ngModel)]="comment" rows="3"></textarea>
+          <textarea matInput [(ngModel)]="comment" rows="3" placeholder="Partagez votre expérience…"></textarea>
         </mat-form-field>
-        <button mat-flat-button color="primary" [disabled]="!rating || !comment.trim() || submitting()" (click)="submit()">
+        <button mat-flat-button color="primary" class="h-11 text-sm font-bold uppercase tracking-wider shadow-md" [disabled]="!rating || !comment.trim() || submitting()" (click)="submit()">
           <mat-spinner *ngIf="submitting()" diameter="18" class="mr-2 inline-block"></mat-spinner>
           Publier
         </button>
-      </mat-card>
+      </div>
 
       <!-- List -->
       <div class="space-y-3">
-        <mat-card class="p-4" *ngFor="let r of reviews().content">
-          <div class="flex items-center gap-2">
-            <app-rating [value]="r.rating" [size]="0.9"></app-rating>
-            <span *ngIf="r.orderId" class="text-xs bg-emerald-100 text-emerald-700 rounded px-2 py-0.5">Achat vérifié</span>
-            <span class="text-xs text-gray-400 ml-auto">{{ r.createdAt | date:'short' }}</span>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5" *ngFor="let r of reviews().content">
+          <div class="flex items-center gap-2.5">
+            <app-rating [value]="r.rating" [size]="1"></app-rating>
+            <span *ngIf="r.orderId" class="text-xs bg-emerald-100 text-emerald-800 rounded-full px-2.5 py-0.5 font-semibold">Achat vérifié</span>
+            <span class="text-xs text-slate-400 ml-auto">{{ r.createdAt | date:'short' }}</span>
           </div>
-          <div class="font-medium mt-1">{{ r.title || r.productName }}</div>
-          <p class="text-sm text-gray-600 mt-1">{{ r.content }}</p>
-        </mat-card>
+          <div class="font-semibold text-slate-900 mt-2.5">{{ r.title || r.productName }}</div>
+          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">{{ r.content }}</p>
+        </div>
         <app-empty-state *ngIf="!reviews().content.length && !loading()" icon="star" title="Aucun avis" description="Soyez le premier à donner votre avis."></app-empty-state>
       </div>
-      <mat-spinner *ngIf="loading()" class="mx-auto block"></mat-spinner>
+      <div *ngIf="loading()" class="flex justify-center py-10"><mat-spinner></mat-spinner></div>
     </div>
   `
 })

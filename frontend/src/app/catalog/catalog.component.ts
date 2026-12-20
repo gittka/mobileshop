@@ -24,36 +24,45 @@ import { errText } from '../shared/http.util';
 @Component({
   selector: 'app-catalog-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ProductCardComponent, EmptyStateComponent, MatCardModule, MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatPaginatorModule, MatProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, ProductCardComponent, EmptyStateComponent, MatCardModule, MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatPaginatorModule, MatProgressSpinnerModule],
   template: `
-    <div class="space-y-6">
-      <div class="flex flex-col sm:flex-row gap-3 items-end">
-        <mat-form-field appearance="outline" class="flex-1">
-          <mat-label>Rechercher</mat-label>
-          <input matInput [(ngModel)]="q" (keyup.enter)="load(0)">
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="w-40">
-          <mat-label>Prix min</mat-label>
-          <input matInput type="number" [(ngModel)]="minPrice">
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="w-40">
-          <mat-label>Prix max</mat-label>
-          <input matInput type="number" [(ngModel)]="maxPrice">
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="w-44">
-          <mat-label>Tri</mat-label>
-          <mat-select [(ngModel)]="sort">
-            <mat-option value="">Pertinence</mat-option>
-            <mat-option value="basePrice,asc">Prix croissant</mat-option>
-            <mat-option value="basePrice,desc">Prix décroissant</mat-option>
-            <mat-option value="createdAt,desc">Nouveautés</mat-option>
-          </mat-select>
-        </mat-form-field>
-        <button mat-flat-button color="primary" (click)="load(0)">Filtrer</button>
+    <div class="space-y-6 max-w-[1280px] mx-auto">
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex-1">
+          <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1.5">Recherche</label>
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Rechercher un produit</mat-label>
+            <input matInput [(ngModel)]="q" (keyup.enter)="load(0)" placeholder="Ex. : sneakers, café…">
+          </mat-form-field>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1.5">Prix min</label>
+          <mat-form-field appearance="outline" class="w-full min-w-[120px]">
+            <input matInput type="number" [(ngModel)]="minPrice" placeholder="0">
+          </mat-form-field>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1.5">Prix max</label>
+          <mat-form-field appearance="outline" class="w-full min-w-[120px]">
+            <input matInput type="number" [(ngModel)]="maxPrice" placeholder="Infini">
+          </mat-form-field>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1.5">Trier par</label>
+          <mat-form-field appearance="outline" class="w-full min-w-[160px]">
+            <mat-select [(ngModel)]="sort">
+              <mat-option value="">Pertinence</mat-option>
+              <mat-option value="basePrice,asc">Prix croissant</mat-option>
+              <mat-option value="basePrice,desc">Prix décroissant</mat-option>
+              <mat-option value="createdAt,desc">Nouveautés</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <button mat-flat-button color="primary" class="h-full min-h-[56px]" (click)="load(0)">Filtrer</button>
       </div>
 
       <div class="grid-products" *ngIf="loading(); else loaded">
-        <div *ngFor="let i of [1,2,3,4,5,6,7,8]" class="skeleton h-64"></div>
+        <div *ngFor="let i of [1,2,3,4,5,6,7,8]" class="skeleton h-72"></div>
       </div>
       <ng-template #loaded>
         <div class="grid-products" *ngIf="products().length; else empty">
@@ -64,7 +73,8 @@ import { errText } from '../shared/http.util';
         </ng-template>
       </ng-template>
 
-      <mat-paginator [length]="total()" [pageSize]="size" [pageIndex]="page" (page)="onPage($event)" *ngIf="total() > 0"></mat-paginator>
+      <mat-paginator [length]="total()" [pageSize]="size" [pageIndex]="page" (page)="onPage($event)" *ngIf="total() > 0"
+                     class="bg-white rounded-xl shadow-sm border border-slate-200"></mat-paginator>
     </div>
   `
 })
@@ -88,6 +98,7 @@ export class CatalogListComponent implements OnInit {
     this.route.queryParams.subscribe(qp => {
       if (qp['q'] != null) this.q = qp['q'];
       if (qp['categoryId'] != null) this.categoryId = qp['categoryId'];
+      if (qp['sort'] != null) this.sort = qp['sort'];
       this.load(0);
     });
   }
@@ -131,31 +142,75 @@ export class CatalogListComponent implements OnInit {
   imports: [CommonModule, FormsModule, RouterLink, RatingStars, MatCardModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule, MatFormFieldModule, MatInputModule],
   template: `
     <div *ngIf="loading()" class="flex justify-center py-10"><mat-spinner></mat-spinner></div>
-    <div *ngIf="!loading() && product()" class="grid grid-cols-1 md:grid-cols-2 gap-8">
-      <div>
-        <img [src]="mainImage()" class="w-full rounded-2xl object-cover max-h-[480px]" alt="">
-        <div class="flex gap-2 mt-3 flex-wrap">
-          <img *ngFor="let img of product()!.images" [src]="img.url" (click)="selectedImage.set(img.url)" class="w-16 h-16 rounded-lg object-cover cursor-pointer border" [class.border-indigo-500]="selectedImage()===img.url">
+    <div *ngIf="!loading() && product()" class="max-w-[1280px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10">
+      <div class="space-y-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="relative w-full h-[320px] md:h-[440px] bg-slate-100">
+            <img [src]="mainImage()" class="w-full h-full object-cover" alt="" *ngIf="mainImage() else noMain">
+            <ng-template #noMain>
+              <div class="w-full h-full flex items-center justify-center text-slate-400"><mat-icon class="text-5xl">image</mat-icon></div>
+            </ng-template>
+          </div>
+        </div>
+        <div class="flex gap-3 flex-wrap" *ngIf="product()!.images?.length">
+          <img *ngFor="let img of product()!.images" [src]="img.url" (click)="selectedImage.set(img.url)"
+               class="w-16 h-16 md:w-20 md:h-20 rounded-xl object-cover cursor-pointer border-2 transition-all shadow-sm"
+               [class.border-indigo-600]="selectedImage()===img.url" [class.border-transparent]="selectedImage()!==img.url">
         </div>
       </div>
-      <div class="space-y-4">
-        <h1 class="text-2xl font-bold">{{ product()!.name }}</h1>
-        <p class="text-gray-500">{{ product()!.shortDescription || product()!.description }}</p>
-        <div class="flex items-center gap-2">
-          <app-rating [value]="stats()?.averageRating || 0" [showValue]="true"></app-rating>
-          <span class="text-sm text-gray-500">({{ stats()?.reviewCount || 0 }} avis)</span>
+      <div class="space-y-5 flex flex-col justify-center">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-indigo-600 mb-1" *ngIf="product()!.category">
+            {{ product()!.category?.name }}
+          </p>
+          <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">{{ product()!.name }}</h1>
+          <p class="text-sm text-slate-500 mt-2" *ngIf="product()!.brand">
+            Par <span class="font-medium text-slate-700">{{ product()!.brand?.name }}</span>
+          </p>
         </div>
-        <div class="text-3xl font-bold text-indigo-700">{{ formatXAF(product()!.basePrice, product()!.currency) }}</div>
-        <div *ngIf="product()!.compareAtPrice" class="text-sm text-gray-400 line-through">{{ formatXAF(product()!.compareAtPrice, product()!.currency) }}</div>
+
         <div class="flex items-center gap-3">
-          <label>Quantité</label>
-          <input type="number" min="1" [(ngModel)]="qty" class="border rounded px-2 py-1 w-20">
+          <app-rating [value]="stats()?.averageRating || 0" [showValue]="true" [size]="1.2"></app-rating>
+          <a [routerLink]="['/review', product()!.id]" class="text-sm text-slate-500 hover:text-indigo-600 transition-colors">
+            ({{ stats()?.reviewCount || 0 }} avis)
+          </a>
         </div>
-        <div class="flex gap-3">
-          <button mat-stroked-button color="primary" (click)="addToCart()">Ajouter au panier</button>
-          <button mat-flat-button color="primary" (click)="buyNow()">Acheter</button>
+
+        <div class="space-y-1">
+          <div class="flex items-baseline gap-3">
+            <span class="text-4xl font-extrabold text-indigo-700">{{ formatXAF(product()!.basePrice, product()!.currency) }}</span>
+            <span *ngIf="product()!.compareAtPrice" class="text-lg text-slate-400 line-through font-medium">{{ formatXAF(product()!.compareAtPrice, product()!.currency) }}</span>
+          </div>
+          <p class="text-xs text-emerald-600 font-medium" *ngIf="product()!.totalStock !== undefined && product()!.trackInventory">
+            {{ product()!.totalStock! > 0 ? product()!.totalStock! + ' articles en stock' : 'Épuisé' }}
+          </p>
         </div>
-        <a [routerLink]="['/stores', product()!.storeId]" class="text-indigo-600 text-sm hover:underline">Voir la boutique →</a>
+
+        <p class="text-sm text-slate-600 leading-relaxed">{{ product()!.shortDescription || product()!.description }}</p>
+
+        <div class="pt-4">
+          <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-2">Quantité</label>
+          <div class="inline-flex items-center bg-white border border-slate-300 rounded-xl shadow-sm">
+            <button mat-icon-button (click)="decQty()" class="rounded-l-xl"><mat-icon>remove</mat-icon></button>
+            <input type="number" min="1" [(ngModel)]="qty" class="w-16 text-center bg-transparent border-l border-r border-slate-200 focus:outline-none" />
+            <button mat-icon-button (click)="incQty()" class="rounded-r-xl"><mat-icon>add</mat-icon></button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button mat-stroked-button color="primary" class="h-12 text-sm font-bold uppercase tracking-wider" (click)="addToCart()">
+            <mat-icon class="mr-1">shopping_cart</mat-icon> Ajouter au panier
+          </button>
+          <button mat-flat-button color="primary" class="h-12 text-sm font-bold uppercase tracking-wider shadow-md" (click)="buyNow()">
+            Acheter maintenant
+          </button>
+        </div>
+
+        <div class="border-t border-slate-200 pt-4 mt-4">
+          <a [routerLink]="['/stores', product()!.storeId]" class="text-indigo-600 text-sm font-medium hover:underline flex items-center gap-1.5">
+            <mat-icon class="text-base">storefront</mat-icon> Voir la boutique
+          </a>
+        </div>
       </div>
     </div>
   `
@@ -188,6 +243,9 @@ export class ProductDetailComponent implements OnInit {
 
   mainImage(): string { return this.selectedImage() || this.product()?.images?.[0]?.url || ''; }
 
+  incQty(): void { this.qty = Math.min(99, this.qty + 1); }
+  decQty(): void { this.qty = Math.max(1, this.qty - 1); }
+
   addToCart(): void {
     const p = this.product(); if (!p) return;
     const v = p.variants?.find(x => x.isDefault) || p.variants?.[0];
@@ -202,3 +260,4 @@ export class ProductDetailComponent implements OnInit {
     this.router.navigate(['/cart']);
   }
 }
+

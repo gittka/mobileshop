@@ -1,7 +1,7 @@
 import { Component, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -26,49 +26,50 @@ interface StoreGroup {
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MatCardModule, MatIconModule, MatButtonModule, MatFormFieldModule, MatSelectModule, MatProgressSpinnerModule, EmptyStateComponent],
+  imports: [CommonModule, FormsModule, MatCardModule, MatIconModule, MatButtonModule, MatFormFieldModule, MatSelectModule, MatProgressSpinnerModule, EmptyStateComponent],
   template: `
-    <h1 class="text-2xl font-bold mb-4">Paiement</h1>
-    <div *ngIf="loading()" class="flex justify-center py-10"><mat-spinner></mat-spinner></div>
+    <div class="max-w-[1080px] mx-auto space-y-6">
+      <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">Paiement</h1>
+      <div *ngIf="loading()" class="flex justify-center py-10"><mat-spinner></mat-spinner></div>
 
-    <div *ngIf="!loading() && !groups().length" class="space-y-4">
-      <app-empty-state icon="shopping_cart" title="Votre panier est vide" [actionLabel]="'Voir les produits'" [actionLink]="['/catalog']"></app-empty-state>
-      <div *ngIf="paying()" class="flex justify-center py-10"><mat-spinner></mat-spinner></div>
-    </div>
-
-    <div *ngIf="!loading() && groups().length" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="lg:col-span-2 space-y-4">
-        <mat-card class="p-4">
-          <div class="font-semibold mb-2">Adresse de livraison</div>
-          <mat-form-field appearance="outline" class="w-full">
-            <mat-label>Choisir une adresse</mat-label>
-            <mat-select [ngModel]="selectedAddressId" (ngModelChange)="selectedAddressId = $event">
-              <mat-option *ngFor="let a of addresses()" [value]="a.id">{{ a.fullName }} — {{ a.city }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-          <div *ngIf="!addresses().length" class="text-sm text-gray-500">Aucune adresse enregistrée — la commande sera créée sans adresse.</div>
-        </mat-card>
-
-        <mat-card *ngFor="let g of groups()" class="p-4">
-          <div class="font-semibold mb-2">Boutique {{ g.storeId }}</div>
-          <div *ngFor="let item of g.items" class="flex justify-between py-1 text-sm">
-            <span>{{ item.productName }} × {{ item.quantity }}</span>
-            <span>{{ formatXAF(item.lineTotal) }}</span>
-          </div>
-          <div class="flex justify-between font-medium mt-2 pt-2 border-t"><span>Sous-total</span><span>{{ formatXAF(g.total) }}</span></div>
-        </mat-card>
+      <div *ngIf="!loading() && !groups().length" class="space-y-4">
+        <app-empty-state icon="shopping_cart" title="Votre panier est vide" [actionLabel]="'Voir les produits'" [actionLink]="['/catalog']"></app-empty-state>
       </div>
 
-      <div class="space-y-4">
-        <mat-card class="p-4">
-          <div class="font-bold mb-2">Récapitulatif</div>
-          <div class="flex justify-between text-lg font-bold"><span>Total</span><span>{{ formatXAF(grandTotal()) }}</span></div>
-          <div class="text-xs text-amber-600 bg-amber-50 rounded p-2 mt-3">Paiement simulé (démo) — aucun débit réel.</div>
-          <button mat-flat-button color="primary" class="w-full mt-4" [disabled]="paying()" (click)="pay()">
-            <mat-spinner *ngIf="paying()" diameter="20" class="mr-2 inline-block"></mat-spinner>
-            <span *ngIf="!paying()">Payer</span>
-          </button>
-        </mat-card>
+      <div *ngIf="!loading() && groups().length" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div class="lg:col-span-2 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-1.5"><mat-icon class="text-base text-indigo-600">location_on</mat-icon> Adresse de livraison</div>
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Choisir une adresse</mat-label>
+              <mat-select [ngModel]="selectedAddressId" (ngModelChange)="selectedAddressId = $event">
+                <mat-option *ngFor="let a of addresses()" [value]="a.id">{{ a.fullName }} — {{ a.city }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <div *ngIf="!addresses().length" class="text-sm text-slate-500">Aucune adresse enregistrée — la commande sera créée sans adresse.</div>
+          </div>
+
+          <div *ngFor="let g of groups()" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-1.5"><mat-icon class="text-base text-indigo-600">storefront</mat-icon> Boutique {{ g.storeId }}</div>
+            <div *ngFor="let item of g.items" class="flex justify-between py-1.5 text-sm text-slate-700 border-b border-slate-100 last:border-0">
+              <span>{{ item.productName }} × {{ item.quantity }}</span>
+              <span class="font-medium">{{ formatXAF(item.lineTotal) }}</span>
+            </div>
+            <div class="flex justify-between font-semibold text-slate-900 mt-3 pt-3 border-t border-slate-200"><span>Sous-total</span><span>{{ formatXAF(g.total) }}</span></div>
+          </div>
+        </div>
+
+        <div class="space-y-4 lg:sticky lg:top-24">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">Récapitulatif</div>
+            <div class="flex justify-between items-baseline text-lg font-bold text-slate-900"><span>Total</span><span class="text-indigo-700">{{ formatXAF(grandTotal()) }}</span></div>
+            <div class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3 mt-4">Paiement simulé (démo) — aucun débit réel.</div>
+            <button mat-flat-button color="primary" class="w-full h-12 mt-4 text-sm font-bold uppercase tracking-wider shadow-md" [disabled]="paying()" (click)="pay()">
+              <mat-spinner *ngIf="paying()" diameter="20" class="mr-2 inline-block"></mat-spinner>
+              <span *ngIf="!paying()">Payer</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   `

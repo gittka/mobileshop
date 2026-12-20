@@ -3,11 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
-import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatChipsModule } from '@angular/material/chips';
 import { CatalogService, CategoryTreeDto, ProductDto } from '../shared/catalog.service';
 import { StoreService, StoreDto } from '../shared/store.service';
 import { ProductCardComponent } from '../shared/ui/product-card.component';
@@ -19,71 +15,103 @@ import { EmptyStateComponent } from '../shared/ui/empty-state.component';
   selector: 'app-home',
   standalone: true,
   imports: [
-    CommonModule, RouterLink, FormsModule,
-    MatCardModule, MatIconModule, MatFormFieldModule, MatInputModule, MatChipsModule,
+    CommonModule, RouterLink, FormsModule, MatIconModule,
     ProductCardComponent, StoreCardComponent, EmptyStateComponent
   ],
   template: `
-    <div class="space-y-12">
+    <div class="space-y-12 max-w-[1280px] mx-auto pb-16">
       <!-- Hero -->
-      <section class="rounded-2xl overflow-hidden flex flex-col justify-center p-8 md:p-14 text-white bg-gradient-to-br from-indigo-700 via-slate-800 to-slate-900">
-        <h1 class="text-3xl md:text-5xl font-bold leading-tight">Le marketplace multi-boutiques</h1>
-        <p class="mt-3 text-slate-300 max-w-xl">
-          Découvrez des boutiques indépendantes, comparez, commandez en toute confiance.
-        </p>
-        <div class="mt-6 w-full max-w-lg">
-          <mat-form-field appearance="outline" class="hero-search !m-0" color="primary">
-            <mat-label>Rechercher un produit…</mat-label>
-            <input matInput [(ngModel)]="query" (blur)="onQueryBlur()" placeholder="Ex. : sneakers, café, montre…">
-            <mat-icon matSuffix>search</mat-icon>
-          </mat-form-field>
-        </div>
-        <div class="flex flex-wrap gap-2 mt-4" *ngIf="popularCategories().length">
-          <a *ngFor="let c of popularCategories(); trackBy: trackByCategory"
-             [routerLink]="['/catalog']"
-             [queryParams]="{ categoryId: c.id }"
-             class="hero-chip">{{ c.name }}</a>
+      <section class="rounded-3xl overflow-hidden flex flex-col justify-center p-8 sm:p-12 lg:p-16 text-white bg-gradient-to-br from-indigo-700 via-slate-800 to-slate-900 shadow-xl relative">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-500/20 via-transparent to-transparent pointer-events-none"></div>
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-block px-3 py-1 mb-4 text-xs font-semibold tracking-widest uppercase bg-indigo-500/30 text-indigo-200 rounded-full border border-indigo-400/20">
+            Plateforme Multi-Boutiques
+          </span>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+            Découvrez l'excellence locale et indépendante
+          </h1>
+          <p class="mt-4 text-base sm:text-lg text-slate-300">
+            Explorez des milliers de produits uniques issus des meilleurs créateurs et commerçants de votre région.
+          </p>
+          <div class="mt-8 w-full max-w-xl">
+            <div class="relative flex items-center bg-white rounded-2xl shadow-lg p-2">
+              <mat-icon class="text-slate-400 ml-3">search</mat-icon>
+              <input type="text"
+                     [(ngModel)]="query"
+                     (keyup.enter)="onQuerySearch()"
+                     placeholder="Rechercher un produit, une marque, un créateur..."
+                     class="w-full bg-transparent px-3 py-2 text-slate-800 focus:outline-none text-sm sm:text-base">
+              <button (click)="onQuerySearch()" class="bg-indigo-600 text-white px-6 py-2.5 rounded-xl font-medium hover:bg-indigo-700 transition-colors shadow-sm">
+                Rechercher
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-5" *ngIf="popularCategories().length">
+            <span class="text-xs text-slate-400 self-center mr-1 font-medium">Populaires :</span>
+            <a *ngFor="let c of popularCategories().slice(0, 6); trackBy: trackByCategory"
+               [routerLink]="['/catalog']"
+               [queryParams]="{ categoryId: c.id }"
+               class="hero-chip">{{ c.name }}</a>
+          </div>
         </div>
       </section>
 
       <!-- Popular products -->
-      <section>
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-xl font-bold text-gray-800">Produits populaires</h2>
-          <a routerLink="/catalog" class="text-sm text-indigo-600 font-medium hover:underline">Tout le catalogue →</a>
+      <section class="space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Produits populaires</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Les coups de cœur de notre communauté</p>
+          </div>
+          <a routerLink="/catalog" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors flex items-center gap-1">
+            Tout explorer <span>→</span>
+          </a>
         </div>
         <div class="grid-products" *ngIf="popularProducts().length; else popularEmpty">
           <app-product-card *ngFor="let p of popularProducts(); trackBy: trackByProduct" [product]="p"></app-product-card>
         </div>
         <ng-template #popularEmpty>
           <div class="grid-products" *ngIf="loading()">
-            <div *ngFor="let i of [1,2,3,4]" class="skeleton h-64"></div>
+            <div *ngFor="let i of [1,2,3,4]" class="skeleton h-72"></div>
           </div>
           <app-empty-state *ngIf="!loading()"
                           icon="inventory_2"
-                          title="Catalogue en cours de construction"
-                          description="Les boutiques ajoutent leurs produits. Revenez bientôt ou explorez les boutiques ci-dessous."
-                          [actionLabel]="'Voir les boutiques'" [actionLink]="['/stores']"></app-empty-state>
+                          title="Catalogue en cours de chargement"
+                          description="Les boutiques préparent leurs articles. Revenez dans un instant."
+                          [actionLabel]="'Explorer les boutiques'" [actionLink]="['/stores']"></app-empty-state>
         </ng-template>
       </section>
 
       <!-- Top-rated stores -->
-      <section>
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-xl font-bold text-gray-800">Boutiques recommandées</h2>
-          <a routerLink="/stores" class="text-sm text-indigo-600 font-medium hover:underline">Toutes les boutiques →</a>
+      <section class="space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Boutiques recommandées</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Des marchands vérifiés et notés 5 étoiles</p>
+          </div>
+          <a routerLink="/stores" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors flex items-center gap-1">
+            Toutes les boutiques <span>→</span>
+          </a>
         </div>
         <div class="grid-stores" *ngIf="topStores().length; else storesEmpty">
           <app-store-card *ngFor="let s of topStores(); trackBy: trackByStore" [store]="s"></app-store-card>
         </div>
         <ng-template #storesEmpty>
-          <app-empty-state icon="storefront" title="Aucune boutique en ligne pour l'instant"></app-empty-state>
+          <app-empty-state icon="storefront" title="Aucune boutique active pour le moment"></app-empty-state>
         </ng-template>
       </section>
 
       <!-- New arrivals -->
-      <section>
-        <h2 class="text-xl font-bold text-gray-800 mb-4">Nouveautés</h2>
+      <section class="space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Dernières nouveautés</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Fraîchement ajoutées par nos vendeurs</p>
+          </div>
+          <a routerLink="/catalog" [queryParams]="{ sort: 'createdAt,desc' }" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors flex items-center gap-1">
+            Voir tout <span>→</span>
+          </a>
+        </div>
         <div class="grid-products" *ngIf="newProducts().length; else newEmpty">
           <app-product-card *ngFor="let p of newProducts(); trackBy: trackByProduct" [product]="p"></app-product-card>
         </div>
@@ -94,18 +122,22 @@ import { EmptyStateComponent } from '../shared/ui/empty-state.component';
     </div>
   `,
   styles: [`
-    .hero-search .mat-mdc-form-field-subscript-wrapper { display: none; }
     .hero-chip {
       display: inline-block;
-      padding: 0.35rem 0.9rem;
+      padding: 0.35rem 1rem;
       border-radius: 9999px;
-      background: rgba(255,255,255,.15);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       font-size: 0.85rem;
       font-weight: 500;
+      color: #f8fafc;
       cursor: pointer;
-      transition: background .15s;
+      transition: all 0.2s ease;
     }
-    .hero-chip:hover { background: rgba(255,255,255,.3); }
+    .hero-chip:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
   `]
 })
 export class HomeComponent implements OnInit, OnDestroy {
@@ -149,13 +181,15 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  /** Hero search -> catalog route on blur/enter. */
-  onQueryBlur(): void {
+  onQuerySearch(): void {
     const q = this.query.trim();
-    if (q) this.router.navigate(['/catalog'], { queryParams: { q } });
+    if (q) {
+      this.router.navigate(['/catalog'], { queryParams: { q } });
+    }
   }
 
   trackByCategory(_i: number, c: CategoryTreeDto): string { return c.id; }
   trackByProduct(_i: number, p: ProductDto): string { return p.id; }
   trackByStore(_i: number, s: StoreDto): string { return s.id; }
 }
+

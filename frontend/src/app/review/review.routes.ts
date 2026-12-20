@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
-import { ReviewDetailComponent } from './review.component';
+import { ReviewSectionComponent } from './review.component';
 
 export const reviewRoutes: Routes = [
-  { path: '', component: ReviewDetailComponent },
-  { path: ':reviewId', component: ReviewDetailComponent }
+  { path: '', component: ReviewSectionComponent },
+  { path: ':reviewId', component: ReviewSectionComponent }
 ];

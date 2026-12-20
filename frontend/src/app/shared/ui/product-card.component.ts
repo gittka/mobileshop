@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
-import { MatBadgeModule } from '@angular/material/badge';
 import { ProductDto } from '../catalog.service';
 import { formatXAF } from '../http.util';
 import { RatingStars } from './rating.component';
@@ -12,51 +11,58 @@ import { RatingStars } from './rating.component';
 @Component({
   selector: 'app-product-card',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatCardModule, MatIconModule, MatBadgeModule, RatingStars],
+  imports: [CommonModule, RouterLink, MatCardModule, MatIconModule],
   template: `
-    <a [routerLink]="['/product', product.id]" class="block h-full focus:outline-none">
-      <mat-card class="product-card h-full flex flex-col hover:shadow-lg transition-shadow">
-        <div class="relative">
+    <a [routerLink]="['/product', product.id]" class="block h-full focus:outline-none group">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 h-full flex flex-col overflow-hidden">
+        <div class="relative w-full h-52 bg-slate-100 overflow-hidden">
           <img
             *ngIf="firstImage(); else placeholder"
             [src]="firstImage()"
             [alt]="product.name"
             loading="lazy"
-            onerror="this.classList.add('broken')" />
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            onerror="this.style.display='none'" />
           <ng-template #placeholder>
-            <div class="image-fallback flex items-center justify-center">
-              <mat-icon image>image</mat-icon>
+            <div class="w-full h-full flex items-center justify-center text-slate-400">
+              <mat-icon class="text-4xl">image</mat-icon>
             </div>
           </ng-template>
 
           <span *ngIf="product.compareAtPrice && product.compareAtPrice > product.basePrice"
-                class="price-tag badge badge-rejected">Promo</span>
+                class="absolute top-3 left-3 bg-rose-600 text-white px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider shadow-sm">
+            Promo
+          </span>
         </div>
 
-        <mat-card-content class="flex-1 flex flex-col">
-          <p class="text-xs text-gray-400 uppercase tracking-wide mb-1" *ngIf="product.brand?.name">
-            {{ product.brand?.name }}
-          </p>
-          <h3 class="line-clamp-2 font-semibold text-gray-800" [title]="product.name">{{ product.name }}</h3>
+        <div class="p-5 flex-1 flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5" *ngIf="product.brand?.name">
+              {{ product.brand?.name }}
+            </p>
+            <h3 class="font-bold text-slate-800 text-base line-clamp-2 group-hover:text-indigo-600 transition-colors" [title]="product.name">
+              {{ product.name }}
+            </h3>
+          </div>
 
-          <div class="mt-auto pt-3">
+          <div class="mt-4 pt-3 border-t border-slate-100">
             <div class="flex items-baseline gap-2">
-              <span class="font-bold text-lg text-indigo-700">{{ formatXAF(product.basePrice, product.currency) }}</span>
+              <span class="font-extrabold text-lg text-indigo-700">{{ formatXAF(product.basePrice, product.currency) }}</span>
               <span *ngIf="product.compareAtPrice && product.compareAtPrice > product.basePrice"
-                    class="text-sm text-gray-400 line-through">{{ formatXAF(product.compareAtPrice, product.currency) }}</span>
+                    class="text-xs text-slate-400 line-through">{{ formatXAF(product.compareAtPrice, product.currency) }}</span>
             </div>
             <div class="flex items-center justify-between mt-2">
-              <div class="text-xs text-gray-500">
-                <mat-icon class="!text-sm">storefront</mat-icon>
-                {{ product.storeName || 'Boutique' }}
+              <div class="text-xs text-slate-500 flex items-center gap-1">
+                <mat-icon class="!text-sm text-slate-400">storefront</mat-icon>
+                <span class="truncate max-w-[120px]">{{ product.storeName || 'Boutique' }}</span>
               </div>
-              <span class="text-xs text-gray-400" *ngIf="product.totalStock !== undefined && product.trackInventory">
+              <span class="text-xs font-medium text-emerald-600" *ngIf="product.totalStock !== undefined && product.trackInventory">
                 {{ product.totalStock > 0 ? product.totalStock + ' en stock' : 'Épuisé' }}
               </span>
             </div>
           </div>
-        </mat-card-content>
-      </mat-card>
+        </div>
+      </div>
     </a>
   `
 })
@@ -74,3 +80,4 @@ export class ProductCardComponent {
     return undefined;
   }
 }
+
