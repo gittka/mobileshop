@@ -7,7 +7,11 @@ import { ApiResponse } from './types';
 export const API_BASE = 'http://localhost:8080';
 
 export function apiUrl(path: string): string {
-  const p = path.startsWith('http') ? path : path.startsWith('/api/') ? path : `/api/${path}`;
+  const p = path.startsWith('http')
+    ? path
+    : path.startsWith('/api/')
+      ? path
+      : `/api/${path.replace(/^\//, '')}`;
   return `${API_BASE}${p}`;
 }
 
