@@ -8,7 +8,7 @@ import { OrderDetailComponent } from './order/order.component';
 import { ReviewSectionComponent } from './review/review.component';
 import { MessagingComponent } from './messaging/messaging.component';
 import { NotificationsComponent } from './notifications/notifications.component';
-import { SellerWorkspaceComponent } from './seller/seller.component';
+import { SellerWorkspaceComponent } from './seller/seller-workspace.component';
 
 export const routes: Routes = [
   { path: 'home', component: HomeComponent },
