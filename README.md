@@ -326,7 +326,7 @@ Ces comptes sont **créés automatiquement** au premier démarrage (seed data Fl
 
 | # | Limitation | Impact | Contournement / Statut |
 |---|------------|--------|------------------------|
-| **1** | **Validation d'exécution à faire sur la machine cible** | La revue du compose / Dockerfiles / health checks a été faite statiquement ; `docker compose up --build` doit être exécuté sur une machine équipée de Docker pour valider le cluster complet | Documentation fournie ; CI backend/frontend verte est le signal principal |
+| **1** | **Validation d'exécution à faire sur la machine cible** | La revue du compose / Dockerfiles / health checks a été faite statiquement ; `docker compose up --build` doit être exécuté sur une machine équipée de Docker pour valider le cluster complet | Documentation fournie ; Docker (v29) disponible sur l'environnement de travail ; runtime complet **à valider** par `docker compose up --build` sur la machine cible. Le chemin de sortie du frontend a été vérifié contre un artefact de build local (`dist/marketplace-frontend/browser/`). |
 | **2** | **Elasticsearch requis par `catalog-service`** | Le service catalogue ne démarre pas sans Elasticsearch | ✅ **Ajouté dans `docker-compose.yml`** (service `elasticsearch`) |
 | **3** | **Identity Service & API Gateway sans Swagger** | Pas d'UI Swagger pour ces 2 services | Ajouter `springdoc-openapi-starter-webmvc-ui` dans leurs `pom.xml` |
 | **4** | **Paiements SIMULÉS uniquement** | Aucune transaction réelle possible | Architecture extensible pour Airtel Money / Moov Money / Cartes |
@@ -512,6 +512,38 @@ Niveaux par défaut : `INFO` pour infrastructure, `DEBUG` pour code métier (`co
 
 ---
 
+## 🧪 Tests frontend (E2E / Playwright)
+
+Le frontend Angular 19 est couvert par une suite de tests E2E Playwright (Chromium + Chromium mobile) qui s'exécutent contre le **build de production** servi statiquement, avec le backend API mocké (réponses CORS, enveloppes `ApiResponse` Spring-style, fixtures réalistes).
+
+### Fichiers E2E (`frontend/e2e/`)
+
+| Fichier | Rôle |
+|---------|------|
+| `playwright.config.ts` | Projets Chromium + Chromium-mobile, `baseURL http://localhost:4300`, `webServer` servant `dist/marketplace-frontend/browser/browser` via `serve-dist.mjs`. |
+| `serve-dist.mjs` | Serveur SPA statique sans dépendance (port 4300, surchargeable via `E2E_PORT`). Fallback SPA vers `index.html` pour le routage Angular. Ne proxie pas `/api` (le mock gère les appels API). |
+| `api-mock.ts` | Mock de `http://localhost:8080/api/**` avec CORS headers et réponses `OPTIONS`. Scénarios paramétrables (roles, erreurs 404/500, pages vides, latence). |
+| `smoke.spec.ts` | 5 tests smoke : page d'accueil, navigation catalogue, découverte boutiques, panier/checkout, accès espace vendeur. |
+
+### Lancer les tests E2E
+
+```bash
+cd frontend
+
+# 1. Construire le frontend en production (requis une fois)
+npm run build
+
+# 2. Lancer la suite E2E (Chromium)
+npx playwright test --project=chromium
+
+# 3. Tous les projets (Chromium + mobile)
+npx playwright test
+```
+
+Résultat attendu : **5/5 tests passent** (home, catalog navigation, store discovery, cart/checkout flow, seller workspace).
+
+> ⚠️ Le rapport HTML et les traces s'écrivent dans `playwright-report/` et `test-results/` — ces répertoires sont **gitignorés** et ne doivent pas être commités.
+
 ## 📚 Documentation complémentaire
 
 - **ARCHITECTURE.md** : Architecture détaillée, modèles de données, contrats API, événements Kafka, sécurité, ADR
@@ -589,6 +621,6 @@ Projet privé — Tous droits réservés.
 
 ---
 
-> **Dernière mise à jour** : 2026-12-16  
+> **Dernière mise à jour** : 2026-12-20  
 > **Version** : 1.0.0-SNAPSHOT  
 > **Auteur** : Équipe DevOps / Documentation Marketplace

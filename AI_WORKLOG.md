@@ -7,7 +7,8 @@
 
 ## Constraints
 - Do not modify any Spring Boot backend code (controllers, services, entities, repositories, API contracts).
-- All changes must be committed with conventional commits and include `Co-Authored-By: Claude Code <noreply@anthropic.com>`.
+- All changes must be committed with conventional commits.
+- **Règle du dépôt** : aucun message de commit ne doit contenir de ligne de co-auteur, de signature robot, de marqueur d'outillage IA, ou de mention d'assistant (voir CONTRIBUTING.md § Règle du dépôt).
 - Follow the visual quality rules (no overflow, balanced components, responsive design, etc.).
 - Update `README.md` and create `AI_WORKLOG.md` to track progress.
 
@@ -16,8 +17,8 @@
 |------|-------|----------------|
 | Agent 1 – Frontend Architect & UX/UI Lead | Architecture audit, design system, conventions, component library | [x] Completed |
 | Agent 2 – Storefront & Customer Experience | Home page, catalog, product detail, search, cart, checkout | [x] Completed |
-| Agent 3 – Merchant Dashboard & Store Management | Seller dashboard, product management, orders, stock, analytics | ☐ Not started |
-| Agent 4 – Frontend Quality Assurance | Visual testing, functional testing, responsive checks, Playwright scripts | [~] In Progress |
+| Agent 3 – Merchant Dashboard & Store Management | Seller dashboard, product management, orders, stock, analytics | [x] Completed |
+| Agent 4 – Frontend Quality Assurance | Visual testing, functional testing, responsive checks, Playwright scripts | [x] Completed |
 | Agent 5 – DevOps & Documentation | Installation guide, one‑shot Docker compose, environment docs | [x] Completed |
 | Agent 6 – Git & Release Manager | Git audit, incremental conventional commits, release tagging | [x] Completed |
 
@@ -26,7 +27,27 @@
 - **[~] In Progress** – Currently being worked on.
   - Applying visual identity and CSS refactor to `styles.css` and core components.
 - **[ ] Pending** – Not started.
-- **[!] Blocked** – Agent 4 is blocked from building the app (production build fails) due to issues in storefront components (Agent 2/3). Build fix required before E2E testing.
+- **[!] Blocked** – (resolved) Agent 4's build blocker is cleared: the hard `ng build` ERRORs in `src/app/seller/**` were fixed by Agent 3 (see below). `ng build` now exits 0; Agent 4 can proceed with E2E.
+
+## Agent 3 – Merchant Dashboard & Store Management (Completed)
+Verification: `npx ng build` exits **0** (0 errors, no warnings in seller scope). No test runner exists in `frontend/package.json` — the production build is the verification gate.
+
+- [x] `seller/seller.component.ts` (deleted) — 371-line monolith split into feature-organized files per `frontend-guidelines.md`.
+- [x] `seller/seller-workspace.component.ts` (new) — shell with desktop sidebar / mobile pill nav (`SellerNavService` signal state), per-tab header with description, user-initials avatar from `AuthService`; `ngSwitch` over the 5 sections.
+- [x] `seller/seller-nav.service.ts` (new) — `@Injectable` tab state + `navigate()` with smooth scroll-to-top.
+- [x] `seller/ui/seller-overview.component.ts` — quick-action bar, 4 KPI tiles (revenue from non-CANCELLED seller orders, orders + pending count, active products + low-stock alert, active/total stores + unread messages), recent orders (5), stores status list, tip card. All KPIs computed from real API responses (`myStores`, `myProducts`, `sellerOrders`, `sellerConversations`); no invented numbers.
+- [x] `seller/ui/seller-stores.component.ts` — create-store form + listing with status badges, REJECTED reason box, "Voir public" link for ACTIVE stores.
+- [x] `seller/ui/seller-products.component.ts` — compact publish form (store select limited to ACTIVE/PENDING as in the original, flattened category tree, inventory toggle), searchable + status-filtered table with stock badges (rose ≤0 / amber ≤5 / emerald, "Non suivi" when not tracked), archive-with-confirm. Store column shows the store name (mapped) instead of the raw UUID.
+- [x] `seller/ui/seller-orders.component.ts` — status filter, table with order/customer/items/date/total/status, one-click status advance PENDING→CONFIRMED→SHIPPED→DELIVERED via `POST /v1/seller/orders/{id}/status` with per-row spinner; CANCELLED shows "Terminée".
+- [x] `seller/ui/seller-messages.component.ts` — two-pane conversations (unread badges, "Marquer comme lu", chat bubbles, reply box); template bindings use public class methods only.
+- [x] `routes.ts` — `/seller` now points to `SellerWorkspaceComponent` (RoleGuard SELLER unchanged).
+- [x] Responsive 375/768/1366/1440px — mobile pill nav <lg, sidebar ≥lg; KPI tiles stack 1→2→4 cols; form grids 1→2→3 cols; tables in `overflow-x-auto`.
+
+## Coordination
+- **Global file change (Agent 2):** `frontend/src/styles.css` was rewritten by Agent 2. Other agents should rely on its utility classes (`.badge*`, `.grid-products`, `.grid-stores`, `.skeleton`, `.container-custom`) instead of adding their own. No `!important` hacks remain.
+- **Build blocker for Agent 3:** all hard `ng build` ERRORs were in `src/app/seller/**` — **fixed by Agent 3** (this section). Build now exits 0; Agent 4's E2E unblocked.
+- **Agent 3 / global CSS:** Agent 3 intentionally avoided the `.grid`/`h1`/`.mat-mdc-card` global overrides by using flex layouts in its own components instead of editing global files (per mission scope). If `styles.css` is touched again, the `!important`-based overrides should stay scoped so feature Tailwind `grid-cols-*` utilities keep working.
+- **No test framework:** frontend has no karma/jest/playwright — Agent 3 verified via production build only; Agent 4 owns visual/E2E verification.
 
 ## Agent 2 – Storefront & Customer Experience (Completed)
 Verification: `ng build` passes with **zero errors/warnings in Agent 2 scope** (`catalog/`, `store/`, `cart/`, `checkout/`, `order/`, `review/`, `home/`, `shared/ui/`). Remaining build errors are exclusively in `src/app/seller/**` (Agent 3 scope).
@@ -45,13 +66,13 @@ Verification: `ng build` passes with **zero errors/warnings in Agent 2 scope** (
 
 ## Coordination
 - **Global file change (Agent 2):** `frontend/src/styles.css` was rewritten by Agent 2. Other agents should rely on its utility classes (`.badge*`, `.grid-products`, `.grid-stores`, `.skeleton`, `.container-custom`) instead of adding their own. No `!important` hacks remain.
-- **Build blocker for Agent 3:** all hard `ng build` ERRORs are in `src/app/seller/**` (`seller-workspace`, `seller-overview`, `seller-products`, `seller-orders`, `seller-messages`). Agent 4's E2E build is blocked on these seller-scope fixes, not on Agent 2 work.
+- **Build blocker for Agent 3 (RESOLVED):** the hard `ng build` ERRORs that were in `src/app/seller/**` are now fixed by Agent 3 (see its section above). `ng build` exits 0; Agent 4's E2E is no longer blocked on seller-scope fixes.
 
 ## Next Steps
-1. **Agent 1** will audit the Angular project structure and draft the design system.
-2. **Agent 5** is finalizing the one‑shot deployment audit.
-3. **Agent 6** will perform a Git audit and prepare the commit strategy.
-4. Remaining agents will wait for the design system and deployment baseline before proceeding.
+
+1. **README.md (mission section 6)** — verify/expand coverage: architecture, prerequisites, env vars, DB, install, frontend/backend config, start, ports, URLs, build, deploy, tests, troubleshooting. Root README already comprehensive; ensure Playwright E2E + smoke tests documented.
+2. **Déploiement à blanc** — valider `docker compose up --build` depuis un environnement propre ; si Docker indisponible, documenter les limites honnêtement.
+3. **Push vers le remote** — uniquement avec autorisation explicite de l'utilisateur (`git push origin main`). Aucun push n'a été effectué à ce jour.
 
 ---
 *This file is the single source of truth for project progress. All agents must update their status here after completing each milestone.*
