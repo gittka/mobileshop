@@ -2,12 +2,16 @@ package com.marketplace.common.config;
 
 import com.marketplace.common.exception.GlobalExceptionHandler;
 import com.marketplace.common.security.GatewayHeaderAuthenticationFilter;
-import com.marketplace.common.security.JwtAuthenticationConverter;
+import com.marketplace.common.security.JwtTokenProvider;
 import com.marketplace.common.util.SlugGenerator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 
 /**
@@ -18,8 +22,6 @@ import org.springframework.context.annotation.Import;
  *   <li>{@link GatewayHeaderAuthenticationFilter} – rebuilds the
  *       {@code JwtUserDetails} principal from the gateway-verified {@code X-User-*}
  *       headers (with an HMAC Bearer fallback for isolated dev/test).</li>
- *   <li>{@link JwtAuthenticationConverter} – retained for the legacy OAuth2
- *       resource-server flow still referenced by a few services.</li>
  *   <li>{@link GlobalExceptionHandler} – central {@code @RestControllerAdvice} that
  *       maps the shared {@code MarketplaceException} hierarchy onto HTTP status codes.</li>
  *   <li>{@link SlugGenerator} – deterministic, URL-safe slug generation.</li>
@@ -29,19 +31,32 @@ import org.springframework.context.annotation.Import;
  * application class, so they are registered here instead.
  */
 @AutoConfiguration
-@Import({ JwtAuthenticationConverter.class, GlobalExceptionHandler.class })
+@Import(GlobalExceptionHandler.class)
 public class MarketplaceCommonAutoConfiguration {
 
     private static final String DEFAULT_SECRET =
             "bXktc2VjcmV0LWtleS1mb3ItbWFya2V0cGxhY2UtaWRlbnRpdHktc2VydmljZS1jaGFuZ2UtaW4tcHJvZHVjdGlvbg==";
 
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(name = "jakarta.servlet.Filter")
+    @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
+    static class ServletFilterConfiguration {
+
+        @Bean
+        @ConditionalOnMissingBean
+        public GatewayHeaderAuthenticationFilter gatewayHeaderAuthenticationFilter(
+                @Value("${jwt.secret:}") String jwtSecret,
+                @Value("${gateway.auth.bearer-fallback-enabled:true}") boolean bearerFallbackEnabled) {
+            String secret = (jwtSecret == null || jwtSecret.isBlank()) ? DEFAULT_SECRET : jwtSecret;
+            return new GatewayHeaderAuthenticationFilter(secret, bearerFallbackEnabled);
+        }
+    }
+
     @Bean
     @ConditionalOnMissingBean
-    public GatewayHeaderAuthenticationFilter gatewayHeaderAuthenticationFilter(
-            @Value("${jwt.secret:}") String jwtSecret,
-            @Value("${gateway.auth.bearer-fallback-enabled:true}") boolean bearerFallbackEnabled) {
-        String secret = (jwtSecret == null || jwtSecret.isBlank()) ? DEFAULT_SECRET : jwtSecret;
-        return new GatewayHeaderAuthenticationFilter(secret, bearerFallbackEnabled);
+    @ConditionalOnProperty(prefix = "jwt", name = "secret")
+    public JwtTokenProvider jwtTokenProvider() {
+        return new JwtTokenProvider();
     }
 
     @Bean

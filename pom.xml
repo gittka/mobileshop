@@ -308,6 +308,20 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <!-- Unlike spring-boot-starter-parent, this custom parent
+                         does not bind "repackage" to the package phase. Without
+                         it the service jar is a plain jar with no Main-Class,
+                         and "java -jar app.jar" fails with "no main manifest
+                         attribute". Modules that are libraries (common) opt
+                         out with <skip>true</skip>. -->
+                    <execution>
+                        <id>repackage</id>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

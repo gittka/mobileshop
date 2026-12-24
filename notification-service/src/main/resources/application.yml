@@ -2,6 +2,8 @@ server:
   port: 8089
 
 spring:
+  config:
+    import: classpath:marketplace-shared.yml
   application:
     name: notification-service
   datasource:
@@ -18,13 +20,11 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
 
+  # Kafka bootstrap + JSON serde defaults come from marketplace-shared.yml;
+  # only the service-specific extras stay here.
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
     consumer:
       group-id: ${spring.application.name}
-      auto-offset-reset: earliest
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.trusted.packages: com.marketplace.common.event
         spring.json.use.type.headers: false
@@ -47,10 +47,6 @@ spring:
     # Delivery is best-effort (see EmailNotificationService): an unreachable
     # relay never blocks the in-app notification.
 
-  redis:
-    host: ${REDIS_HOST:redis}
-    port: ${REDIS_PORT:6379}
-
 # Service-to-service token for the identity /internal lookup (fail-closed on
 # the identity side when empty). No secret in source: supplied at runtime.
 app:
@@ -63,12 +59,6 @@ identity:
 store:
   service:
     url: ${STORE_SERVICE_URL:http://store-service:8083}
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info,metrics,prometheus
 
 springdoc:
   api-docs:

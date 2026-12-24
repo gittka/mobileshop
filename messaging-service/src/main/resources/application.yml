@@ -2,6 +2,8 @@ server:
   port: 8087
 
 spring:
+  config:
+    import: classpath:marketplace-shared.yml
   application:
     name: messaging-service
   datasource:
@@ -18,32 +20,18 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
 
+  # Kafka bootstrap + JSON serde defaults come from marketplace-shared.yml;
+  # only the service-specific extras stay here.
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
     producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
       properties:
         spring.json.trusted.packages: "*"
     consumer:
       group-id: messaging-service
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.trusted.packages: "*"
         spring.json.value.default.type: com.marketplace.common.event.BaseEvent
-      auto-offset-reset: earliest
       enable-auto-commit: false
-
-  redis:
-    host: ${REDIS_HOST:redis}
-    port: ${REDIS_PORT:6379}
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info,metrics,prometheus
 
 springdoc:
   api-docs:

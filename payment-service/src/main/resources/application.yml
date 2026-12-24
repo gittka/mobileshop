@@ -2,6 +2,8 @@ server:
   port: 8086
 
 spring:
+  config:
+    import: classpath:marketplace-shared.yml
   application:
     name: payment-service
   datasource:
@@ -18,23 +20,16 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
 
+  # Kafka bootstrap + JSON serde defaults come from marketplace-shared.yml;
+  # only the service-specific extras stay here.
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
     producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
       properties:
         spring.json.trusted.packages: "*"
 
 order:
   service:
     url: ${ORDER_SERVICE_URL:http://order-service:8085}
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info,metrics,prometheus
 
 springdoc:
   api-docs:

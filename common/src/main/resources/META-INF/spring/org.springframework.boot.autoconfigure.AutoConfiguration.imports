@@ -1,1 +1,2 @@
 com.marketplace.common.config.MarketplaceCommonAutoConfiguration
+com.marketplace.common.config.JwtAuthenticationConverterAutoConfiguration

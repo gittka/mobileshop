@@ -1,7 +1,6 @@
 package com.marketplace.common.exception;
 
 import com.marketplace.common.dto.ApiResponse;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,7 +19,7 @@ import java.util.stream.Collectors;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MarketplaceException.class)
-    public ResponseEntity<ApiResponse<Void>> handleMarketplaceException(MarketplaceException ex, HttpServletRequest request) {
+    public ResponseEntity<ApiResponse<Void>> handleMarketplaceException(MarketplaceException ex) {
         HttpStatus status = determineStatus(ex);
         return ResponseEntity.status(status).body(ApiResponse.error(ex.getMessage(), ex.getErrorCode()));
     }
@@ -76,7 +75,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ApiResponse<Void>> handleGenericException(Exception ex, HttpServletRequest request) {
+    public ResponseEntity<ApiResponse<Void>> handleGenericException(Exception ex) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiResponse.error("An unexpected error occurred", "INTERNAL_SERVER_ERROR"));
     }

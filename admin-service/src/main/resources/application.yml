@@ -2,6 +2,8 @@ server:
   port: 8090
 
 spring:
+  config:
+    import: classpath:marketplace-shared.yml
   application:
     name: admin-service
 
@@ -22,30 +24,10 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
 
-  kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
-
-  redis:
-    host: ${REDIS_HOST:redis}
-    port: ${REDIS_PORT:6379}
-
-# Shared HMAC secret used by the gateway-trust filter for its isolated-dev
-# Bearer fallback. In the cluster, trust headers come from the gateway; the
-# secret keeps local/test single-service mode honest. No secret in source:
-# supplied at runtime.
-jwt:
-  secret: ${JWT_SECRET:}
-
 # Feign endpoint overrides (defaults match the compose service names)
 store:
   service:
     url: ${STORE_SERVICE_URL:http://store-service:8083}
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info,metrics,prometheus
 
 springdoc:
   api-docs:

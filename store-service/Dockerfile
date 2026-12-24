@@ -3,6 +3,9 @@ FROM maven:3.9.6-eclipse-temurin-21 AS builder
 
 WORKDIR /app
 
+# Bound Maven heap so concurrent builds fit in constrained Docker Desktop memory.
+ENV MAVEN_OPTS="-Xmx512m"
+
 # Copy parent pom first for dependency resolution
 COPY pom.xml .
 COPY common/pom.xml common/

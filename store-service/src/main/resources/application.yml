@@ -2,6 +2,8 @@ server:
   port: 8083
 
 spring:
+  config:
+    import: classpath:marketplace-shared.yml
   application:
     name: store-service
 
@@ -35,18 +37,14 @@ spring:
     schemas: public
     table: flyway_schema_history
 
+  # Kafka bootstrap + JSON serde defaults come from marketplace-shared.yml;
+  # only the service-specific extras stay here.
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
       properties:
         spring.json.type.mapping: storeCreated:com.marketplace.common.event.StoreCreatedEvent,storeUpdated:com.marketplace.common.event.StoreUpdatedEvent,storeApproved:com.marketplace.common.event.StoreApprovedEvent,storeRejected:com.marketplace.common.event.StoreRejectedEvent
     consumer:
       group-id: ${spring.application.name}
-      auto-offset-reset: earliest
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.trusted.packages: com.marketplace.common.event
         spring.json.use.type.headers: false
@@ -78,7 +76,6 @@ review:
 # across all services). No RS256 public key is used anywhere, so the earlier
 # public-key entry was removed. In Docker, JWT_SECRET is injected fleet-wide.
 jwt:
-  secret: ${JWT_SECRET:}
   issuer: marketplace
   audience: marketplace-api
   access-token-validity-minutes: 15
