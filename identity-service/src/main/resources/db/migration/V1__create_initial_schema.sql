@@ -74,7 +74,7 @@ INSERT INTO users (id, email, password_hash, first_name, last_name, is_active, e
 VALUES (
     '00000000-0000-0000-0000-000000000001',
     'admin@marketplace.local',
-    '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj/RK.PZvO.S',
+    '$2a$12$xw2hrGvitlUxnw2WtWxCgevD6uSt/EclEYZUYR0QxxogcX6wOXTUO',
     'Admin',
     'User',
     true,
