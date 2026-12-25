@@ -176,7 +176,10 @@ public class ReviewService {
         List<Review> all = reviewRepository.findVisibleByProductId(productId);
         int[] distribution = new int[5];
         for (Review r : all) {
-            distribution[r.getRating() - 1]++;
+            int idx = r.getRating() - 1;
+            if (idx >= 0 && idx < 5) {
+                distribution[idx]++;
+            }
         }
         return ProductReviewStatsDto.builder()
                 .productId(productId)

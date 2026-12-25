@@ -141,6 +141,14 @@ public class JwtTokenProvider {
         return null;
     }
 
+    public UUID getUserId(String token) {
+        Object userId = getClaims(token).get("userId");
+        if (userId instanceof String) {
+            return UUID.fromString((String) userId);
+        }
+        return null;
+    }
+
     public UsernamePasswordAuthenticationToken getAuthentication(String token) {
         Claims claims = getClaims(token);
         String username = claims.getSubject();
@@ -160,6 +168,8 @@ public class JwtTokenProvider {
                 .roles(getRoles(token))
                 .permissions(getPermissions(token))
                 .storeId(getStoreId(token))
+                .userId(getUserId(token))
+                .enabled(true)
                 .build();
 
         return new UsernamePasswordAuthenticationToken(userDetails, token, authorities);

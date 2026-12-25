@@ -59,6 +59,7 @@ public class AuthService implements UserDetailsService {
                 .roles(user.getRoles().stream().map(Enum::name).toList())
                 .permissions(java.util.Collections.emptyList())
                 .storeId(null)
+                .userId(user.getId())
                 .enabled(user.isActive() && !user.isLocked())
                 .build();
     }

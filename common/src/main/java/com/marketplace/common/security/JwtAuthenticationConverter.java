@@ -35,7 +35,8 @@ public class JwtAuthenticationConverter implements Converter<Jwt, AbstractAuthen
                 .userId(extractUserId(jwt))
                 .build();
 
-        return new JwtAuthenticationToken(jwt, authorities);
+        return new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                userDetails, jwt, authorities);
     }
 
     private Collection<GrantedAuthority> extractAuthorities(Jwt jwt) {

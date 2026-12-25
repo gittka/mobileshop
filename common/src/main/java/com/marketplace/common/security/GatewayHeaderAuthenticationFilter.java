@@ -160,7 +160,7 @@ public class GatewayHeaderAuthenticationFilter extends OncePerRequestFilter {
             authorities.add(new SimpleGrantedAuthority("ROLE_" + role));
         }
         for (String permission : permissions) {
-            authorities.add(new SimpleGrantedAuthority(permission));
+            authorities.add(new SimpleGrantedAuthority("PERM_" + permission));
         }
         return authorities;
     }

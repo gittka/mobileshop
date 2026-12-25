@@ -34,19 +34,19 @@ public class GatewayConfig {
     @Bean
     public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
         return builder.routes()
-                // Identity Service
-                .route("identity-service", r -> r
-                        .path("/api/v1/auth/**", "/api/v1/users/**")
-                        .filters(f -> f
-                                .filter(jwtAuthenticationGatewayFilter.apply(new JwtAuthenticationGatewayFilter.Config())))
-                        .uri(serviceUrl("identity.service.url", "http://identity-service:8081")))
-
                 // User Service
                 .route("user-service", r -> r
                         .path("/api/v1/users/me/**", "/api/v1/addresses/**", "/api/v1/preferences/**")
                         .filters(f -> f
                                 .filter(jwtAuthenticationGatewayFilter.apply(new JwtAuthenticationGatewayFilter.Config())))
                         .uri(serviceUrl("user.service.url", "http://user-service:8082")))
+
+                // Identity Service
+                .route("identity-service", r -> r
+                        .path("/api/v1/auth/**", "/api/v1/users/**")
+                        .filters(f -> f
+                                .filter(jwtAuthenticationGatewayFilter.apply(new JwtAuthenticationGatewayFilter.Config())))
+                        .uri(serviceUrl("identity.service.url", "http://identity-service:8081")))
 
                 // Store Service
                 .route("service-store", r -> r
