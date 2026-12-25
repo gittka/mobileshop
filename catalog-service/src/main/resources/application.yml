@@ -53,14 +53,19 @@ spring:
         spring.json.value.default.type: com.marketplace.common.event.BaseEvent
       enable-auto-commit: false
 
-  data:
-    elasticsearch:
-      uris: ${ELASTICSEARCH_URIS:http://elasticsearch:9200}
-      username: ${ELASTICSEARCH_USERNAME:}
-      password: ${ELASTICSEARCH_PASSWORD:}
-      connection-timeout: 10s
-      socket-timeout: 60s
+  elasticsearch:
+    # Spring Boot 3 binds the Elasticsearch *connection* properties under
+    # spring.elasticsearch (-> ElasticsearchConnectionDetails). The
+    # spring.data.elasticsearch.* path is Spring Data tuning only and silently
+    # ignores uris/username/password/timeouts, so the client fell back to
+    # localhost:9200 and the repository bean could not connect in Docker.
+    uris: ${ELASTICSEARCH_URIS:http://elasticsearch:9200}
+    username: ${ELASTICSEARCH_USERNAME:}
+    password: ${ELASTICSEARCH_PASSWORD:}
+    connection-timeout: 10s
+    socket-timeout: 60s
 
+  data:
     redis:
       host: ${REDIS_HOST:redis}
       port: ${REDIS_PORT:6379}

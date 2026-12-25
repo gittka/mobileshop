@@ -21,10 +21,10 @@ public interface CategoryRepository extends JpaRepository<Category, UUID> {
 
     List<Category> findByParentIdIsNull();
 
-    @Query("SELECT c FROM Category c WHERE c.isActive = true AND c.parentId IS NULL ORDER BY c.sortOrder ASC, c.name ASC")
+    @Query("SELECT c FROM Category c WHERE c.isActive = true AND c.parent IS NULL ORDER BY c.sortOrder ASC, c.name ASC")
     List<Category> findRootCategories();
 
-    @Query("SELECT c FROM Category c WHERE c.isActive = true AND c.parentId = :parentId ORDER BY c.sortOrder ASC, c.name ASC")
+    @Query("SELECT c FROM Category c WHERE c.isActive = true AND c.parent.id = :parentId ORDER BY c.sortOrder ASC, c.name ASC")
     List<Category> findActiveChildrenByParentId(@Param("parentId") UUID parentId);
 
     Page<Category> findByIsActiveTrue(Pageable pageable);

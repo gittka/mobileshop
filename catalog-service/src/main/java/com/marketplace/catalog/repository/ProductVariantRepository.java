@@ -37,12 +37,12 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
 
     boolean existsByBarcodeAndIdNot(String barcode, UUID id);
 
-    @Query("SELECT v FROM ProductVariant v WHERE v.productId = :productId AND v.status = 'ACTIVE' AND v.inventoryQuantity <= v.lowStockThreshold")
+    @Query("SELECT v FROM ProductVariant v WHERE v.product.id = :productId AND v.status = 'ACTIVE' AND v.inventoryQuantity <= v.lowStockThreshold")
     List<ProductVariant> findLowStockVariants(@Param("productId") UUID productId);
 
-    @Query("SELECT v FROM ProductVariant v WHERE v.productId = :productId AND v.status = 'ACTIVE' AND v.inventoryQuantity <= 0")
+    @Query("SELECT v FROM ProductVariant v WHERE v.product.id = :productId AND v.status = 'ACTIVE' AND v.inventoryQuantity <= 0")
     List<ProductVariant> findOutOfStockVariants(@Param("productId") UUID productId);
 
-    @Query("SELECT SUM(v.inventoryQuantity) FROM ProductVariant v WHERE v.productId = :productId AND v.status = 'ACTIVE'")
+    @Query("SELECT SUM(v.inventoryQuantity) FROM ProductVariant v WHERE v.product.id = :productId AND v.status = 'ACTIVE'")
     Integer getTotalInventoryByProductId(@Param("productId") UUID productId);
 }

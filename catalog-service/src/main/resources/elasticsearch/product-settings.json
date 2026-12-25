@@ -4,6 +4,11 @@
       "product_analyzer": {
         "type": "custom",
         "tokenizer": "standard",
+        "filter": ["lowercase", "asciifolding", "product_stemmer"]
+      },
+      "product_search_analyzer": {
+        "type": "custom",
+        "tokenizer": "standard",
         "filter": ["lowercase", "asciifolding", "product_synonyms", "product_stemmer"]
       },
       "autocomplete_analyzer": {
