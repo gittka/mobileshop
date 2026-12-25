@@ -620,7 +620,10 @@ services:
         limits: {}
     healthcheck:
       # Final stage is nginx:alpine, which has no curl — use busybox wget.
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:80/"]
+      # Probe 127.0.0.1 explicitly: /etc/hosts maps "localhost" to ::1 as
+      # well, and busybox wget takes the first resolution (::1) with no IPv4
+      # fallback, while nginx only listens on 0.0.0.0:80.
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:80/"]
       interval: 30s
       timeout: 10s
       retries: 3
