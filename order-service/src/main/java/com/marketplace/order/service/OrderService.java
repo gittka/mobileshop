@@ -137,17 +137,15 @@ public class OrderService {
      */
     @Transactional(readOnly = true)
     public boolean isReviewEligible(JwtUserDetails caller, UUID customerId, UUID productId, UUID orderId) {
+        if (caller.getUserId() != null && !caller.getUserId().equals(customerId)) {
+            throw new ForbiddenException("Cannot query another customer's review eligibility");
+        }
         List<Order> candidates;
         if (orderId != null) {
             Order order = orderRepository.findById(orderId)
                     .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + orderId));
             if (!order.getCustomerId().equals(customerId)) {
                 throw new ForbiddenException("Order does not belong to the requested customer");
-            }
-            if (caller.getUserId() != null && !caller.getUserId().equals(customerId)) {
-                // The calling service account must be the customer itself unless
-                // it is the same principal; a different user may not probe it.
-                throw new ForbiddenException("Cannot query another customer's review eligibility");
             }
             candidates = List.of(order);
         } else {

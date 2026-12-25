@@ -18,6 +18,9 @@ public interface ProductMapper {
 
     default Integer calculateTotalStock(Product product) {
         if (product.getVariants() == null) return 0;
+        // NOTE: product.getVariants() must be JOIN FETCH'd in the repository query
+        // to avoid lazy-loading N+1 risk. Ensure the calling JPA query uses
+        // a FETCH join on variants.
         return product.getVariants().stream()
                 .mapToInt(ProductVariant::getInventoryQuantity)
                 .sum();
