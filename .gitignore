@@ -12,6 +12,7 @@
 .env.local
 .env.*.local
 .env.production
+.cenv.txt
 *.pem
 *.key
 secrets/
