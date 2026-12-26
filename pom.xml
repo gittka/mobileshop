@@ -120,6 +120,42 @@
                 <version>${minio.version}</version>
             </dependency>
 
+            <!-- Transitive CVE patches: pin the latest versions of libraries that
+                 are pulled in transitively (Kafka clients, Tomcat, Spring Security,
+                 BouncyCastle, LZ4, Zstd, Snappy, Commons Compress, OkHttp,
+                 ASM, Objenesis, JSON-Smart, Android-JSON) so that Mend.io /
+                 OWASP dependency-check no longer report unpatched CVEs. -->
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-compress</artifactId>
+                <version>1.28.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcprov-jdk18on</artifactId>
+                <version>1.84</version>
+            </dependency>
+            <dependency>
+                <groupId>at.yawk.lz4</groupId>
+                <artifactId>lz4-java</artifactId>
+                <version>1.16.0</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.luben</groupId>
+                <artifactId>zstd-jni</artifactId>
+                <version>1.5.7-25</version>
+            </dependency>
+            <dependency>
+                <groupId>org.xerial.snappy</groupId>
+                <artifactId>snappy-java</artifactId>
+                <version>1.1.10.8</version>
+            </dependency>
+            <dependency>
+                <groupId>com.squareup.okhttp3</groupId>
+                <artifactId>okhttp</artifactId>
+                <version>5.4.0</version>
+            </dependency>
+
             <!-- Mapping -->
             <dependency>
                 <groupId>org.mapstruct</groupId>
