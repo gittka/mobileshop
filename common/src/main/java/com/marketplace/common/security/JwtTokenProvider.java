@@ -77,6 +77,7 @@ public class JwtTokenProvider {
         Date expiry = new Date(now.getTime() + refreshTokenValidityDays * 24 * 60 * 60 * 1000);
 
         return Jwts.builder()
+                .id(UUID.randomUUID().toString())
                 .subject(username)
                 .issuer(issuer)
                 .issuedAt(now)

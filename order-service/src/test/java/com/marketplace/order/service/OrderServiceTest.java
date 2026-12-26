@@ -225,19 +225,14 @@ class OrderServiceTest {
 
     @Test
     void isReviewEligible_blocksProbingAnotherCustomer() {
-        Order order = Order.builder()
-                .id(ORDER1)
-                .customerId(CUSTOMER1)
-                .storeId(STORE1)
-                .status(Order.OrderStatus.DELIVERED)
-                .items(List.of(OrderItem.builder().productId(P1).build()))
-                .build();
-        when(orderRepository.findById(ORDER1)).thenReturn(Optional.of(order));
         // A different authenticated principal probing CUSTOMER1's order.
+        // The service rejects the call before touching the repository, so no
+        // stubbing is needed (and strict stubbing would flag it as unused).
         UUID otherCustomer = UUID.randomUUID();
 
         assertThatThrownBy(() -> orderService.isReviewEligible(customer(otherCustomer), CUSTOMER1, P1, ORDER1))
                 .isInstanceOf(ForbiddenException.class);
+        verifyNoInteractions(orderRepository);
     }
 
     @Test

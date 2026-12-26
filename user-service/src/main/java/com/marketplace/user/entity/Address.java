@@ -27,6 +27,7 @@ public class Address {
     @Column(name = "user_id", nullable = false)
     private UUID userId;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "address_type", nullable = false, length = 20)
     private AddressType addressType = AddressType.SHIPPING;
@@ -61,6 +62,7 @@ public class Address {
     @Column(name = "country_code", length = 2)
     private String countryCode;
 
+    @Builder.Default
     @Column(name = "is_default", nullable = false)
     private Boolean isDefault = false;
 

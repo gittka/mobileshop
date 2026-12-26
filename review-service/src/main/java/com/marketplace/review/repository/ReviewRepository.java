@@ -30,30 +30,26 @@ public interface ReviewRepository extends JpaRepository<Review, UUID> {
             FROM Review r
             WHERE r.productId = :productId AND r.visible = true
             """)
-    @Param("productId")
-    BigDecimal averageRatingForProduct(UUID productId);
+    BigDecimal averageRatingForProduct(@Param("productId") UUID productId);
 
     @Query("""
             SELECT COUNT(r)
             FROM Review r
             WHERE r.productId = :productId AND r.visible = true
             """)
-    @Param("productId")
-    long visibleCountForProduct(UUID productId);
+    long visibleCountForProduct(@Param("productId") UUID productId);
 
     @Query("""
             SELECT AVG(r.rating)
             FROM Review r
             WHERE r.storeId = :storeId AND r.visible = true
             """)
-    @Param("storeId")
-    BigDecimal averageRatingForStore(UUID storeId);
+    BigDecimal averageRatingForStore(@Param("storeId") UUID storeId);
 
     @Query("""
             SELECT COUNT(r)
             FROM Review r
             WHERE r.storeId = :storeId AND r.visible = true
             """)
-    @Param("storeId")
-    long visibleCountForStore(UUID storeId);
+    long visibleCountForStore(@Param("storeId") UUID storeId);
 }

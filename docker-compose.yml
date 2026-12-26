@@ -4,7 +4,7 @@ services:
   # ===========================================
 
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16.7-alpine
     container_name: marketplace-postgres
     environment:
       POSTGRES_USER: marketplace
@@ -29,7 +29,7 @@ services:
       - marketplace-network
 
   redis:
-    image: redis:7-alpine
+    image: redis:7.4.2-alpine
     container_name: marketplace-redis
     command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
     volumes:
@@ -48,7 +48,7 @@ services:
       - marketplace-network
 
   zookeeper:
-    image: confluentinc/cp-zookeeper:7.5.0
+    image: confluentinc/cp-zookeeper:7.5.7
     container_name: marketplace-zookeeper
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
@@ -71,7 +71,7 @@ services:
       - marketplace-network
 
   kafka:
-    image: confluentinc/cp-kafka:7.5.0
+    image: confluentinc/cp-kafka:7.5.7
     container_name: marketplace-kafka
     depends_on:
       zookeeper:
@@ -119,7 +119,7 @@ services:
       resources:
         limits: {}
     healthcheck:
-      # Stand-in minio (nginx:alpine based) exposes /minio/health/ready; no curl
+      # Stand-in minio (nginx:stable-alpine based) exposes /minio/health/ready; no curl
       # in alpine, use wget. Use 127.0.0.1 (IPv4) because nginx listens only on
       # IPv4; "localhost" can resolve to ::1 and fail with connection refused.
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:9000/minio/health/ready"]
@@ -131,7 +131,7 @@ services:
       - marketplace-network
 
   mailhog:
-    image: mailhog/mailhog:latest
+    image: mailhog/mailhog:v1.0.1
     container_name: marketplace-mailhog
     ports:
       - "1025:1025"
@@ -140,7 +140,7 @@ services:
       - marketplace-network
 
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.2
     container_name: marketplace-elasticsearch
     environment:
       - discovery.type=single-node
@@ -619,7 +619,7 @@ services:
       resources:
         limits: {}
     healthcheck:
-      # Final stage is nginx:alpine, which has no curl — use busybox wget.
+      # Final stage is nginx:stable-alpine, which has no curl — use busybox wget.
       # Probe 127.0.0.1 explicitly: /etc/hosts maps "localhost" to ::1 as
       # well, and busybox wget takes the first resolution (::1) with no IPv4
       # fallback, while nginx only listens on 0.0.0.0:80.
@@ -636,7 +636,7 @@ services:
   # ===========================================
 
   nginx:
-    image: nginx:alpine
+    image: nginx:stable-alpine
     container_name: marketplace-nginx
     ports:
       - "80:80"

@@ -3,7 +3,9 @@ package com.marketplace.user.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -49,15 +51,19 @@ public class UserProfile {
     @Column(name = "website", length = 255)
     private String website;
 
-    @Column(name = "social_links", columnDefinition = "jsonb")
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "social_links")
     private String socialLinks;
 
+    @Builder.Default
     @Column(name = "is_public", nullable = false)
     private Boolean isPublic = true;
 
+    @Builder.Default
     @Column(name = "show_email", nullable = false)
     private Boolean showEmail = false;
 
+    @Builder.Default
     @Column(name = "show_phone", nullable = false)
     private Boolean showPhone = false;
 

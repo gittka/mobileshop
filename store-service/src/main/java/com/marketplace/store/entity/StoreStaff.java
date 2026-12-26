@@ -30,13 +30,15 @@ public class StoreStaff {
     @Column(name = "user_id", nullable = false)
     private UUID userId;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 30)
     private StaffRole role = StaffRole.STAFF;
 
-    @Column(name = "permissions", columnDefinition = "jsonb")
+    @Column(name = "permissions")
     private String permissions;
 
+    @Builder.Default
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
 

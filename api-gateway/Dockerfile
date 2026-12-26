@@ -35,8 +35,8 @@ FROM eclipse-temurin:21-jre-alpine
 
 WORKDIR /app
 
-# Install curl for health checks
-RUN apk add --no-cache curl
+# Install dumb-init (signal handling) and curl (health checks)
+RUN apk add --no-cache dumb-init curl
 
 # Create non-root user
 RUN addgroup -g 1000 -S appgroup && \
@@ -46,7 +46,7 @@ RUN addgroup -g 1000 -S appgroup && \
 COPY --from=builder /app/api-gateway/target/*.jar app.jar
 
 # Change ownership
-RUN chown appuser:appgroup app.jar
+RUN chown -R appuser:appgroup /app
 
 USER appuser
 
@@ -54,4 +54,9 @@ EXPOSE 8080
 
 ENV JAVA_OPTS="-Xms256m -Xmx512m -XX:+UseG1GC -XX:+UseStringDeduplication"
 
-ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:8080/actuator/health || exit 1
+
+# Run with dumb-init
+ENTRYPOINT ["dumb-init", "--", "sh", "-c", "java $JAVA_OPTS -jar app.jar"]

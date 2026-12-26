@@ -13,28 +13,40 @@
 
     <properties>
         <java.version>21</java.version>
-        <spring-boot.version>3.2.5</spring-boot.version>
-        <spring-cloud.version>2023.0.1</spring-cloud.version>
+        <spring-boot.version>3.2.12</spring-boot.version>
+        <spring-cloud.version>2023.0.4</spring-cloud.version>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
         <!-- Dependencies versions -->
-        <jjwt.version>0.12.5</jjwt.version>
-        <mapstruct.version>1.5.5.Final</mapstruct.version>
-        <lombok.version>1.18.32</lombok.version>
+        <jjwt.version>0.12.7</jjwt.version>
+        <mapstruct.version>1.6.3</mapstruct.version>
+        <lombok.version>1.18.34</lombok.version>
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
-        <testcontainers.version>1.19.7</testcontainers.version>
-        <flyway.version>10.15.0</flyway.version>
-        <minio.version>8.5.11</minio.version>
-        <kafka.version>3.6.1</kafka.version>
-        <resilience4j.version>2.2.0</resilience4j.version>
-        <micrometer.version>1.12.4</micrometer.version>
+        <testcontainers.version>1.19.8</testcontainers.version>
+        <flyway.version>10.15.2</flyway.version>
+        <minio.version>8.6.0</minio.version>
+        <kafka.version>3.8.1</kafka.version>
+        <resilience4j.version>2.3.0</resilience4j.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <!-- Resilience4j BOM, declared first so it takes precedence over the
+                 Spring Boot BOM, which pins the transitive resilience4j artifacts
+                 (spring6, core, timelimiter, ...) to an older version. Without this
+                 we ship a mixed-version jar and the Spring Boot 3 autoconfiguration
+                 fails at startup with NoClassDefFoundError. -->
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-bom</artifactId>
+                <version>${resilience4j.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
             <!-- Spring Boot BOM -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
@@ -128,44 +140,14 @@
                 <scope>provided</scope>
             </dependency>
 
-            <!-- Resilience4j -->
-            <dependency>
-                <groupId>io.github.resilience4j</groupId>
-                <artifactId>resilience4j-spring-boot3</artifactId>
-                <version>${resilience4j.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.resilience4j</groupId>
-                <artifactId>resilience4j-retry</artifactId>
-                <version>${resilience4j.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.resilience4j</groupId>
-                <artifactId>resilience4j-circuitbreaker</artifactId>
-                <version>${resilience4j.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.resilience4j</groupId>
-                <artifactId>resilience4j-ratelimiter</artifactId>
-                <version>${resilience4j.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.resilience4j</groupId>
-                <artifactId>resilience4j-bulkhead</artifactId>
-                <version>${resilience4j.version}</version>
-            </dependency>
+            <!-- Resilience4j: every io.github.resilience4j artifact (spring-boot3,
+                 retry, circuitbreaker, ratelimiter, bulkhead and their transitive
+                 deps spring6, core, timelimiter, ...) is version-managed by the
+                 resilience4j-bom imported at the top of this section. -->
 
             <!-- Observability -->
-            <dependency>
-                <groupId>io.micrometer</groupId>
-                <artifactId>micrometer-registry-prometheus</artifactId>
-                <version>${micrometer.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.micrometer</groupId>
-                <artifactId>micrometer-tracing-bridge-brave</artifactId>
-                <version>${micrometer.version}</version>
-            </dependency>
+            <!-- micrometer-registry-prometheus and micrometer-tracing-bridge-brave
+                 versions are managed by the Spring Boot BOM imported above. -->
 
             <!-- OpenAPI/Swagger -->
             <dependency>

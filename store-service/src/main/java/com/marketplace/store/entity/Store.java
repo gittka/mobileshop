@@ -3,7 +3,9 @@ package com.marketplace.store.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -75,35 +77,45 @@ public class Store {
     @Column(name = "country_code", length = 2)
     private String countryCode;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 30)
     private StoreStatus status = StoreStatus.PENDING;
 
+    @Builder.Default
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = false;
 
+    @Builder.Default
     @Column(name = "commission_rate", precision = 5, scale = 4)
     private BigDecimal commissionRate = new BigDecimal("0.1000");
 
+    @Builder.Default
     @Column(name = "rating_average", precision = 3, scale = 2)
     private BigDecimal ratingAverage = BigDecimal.ZERO;
 
+    @Builder.Default
     @Column(name = "rating_count", nullable = false)
     private Integer ratingCount = 0;
 
+    @Builder.Default
     @Column(name = "total_sales", nullable = false)
     private Long totalSales = 0L;
 
+    @Builder.Default
     @Column(name = "total_products", nullable = false)
     private Integer totalProducts = 0;
 
+    @Builder.Default
     @Column(name = "followers_count", nullable = false)
     private Integer followersCount = 0;
 
-    @Column(name = "settings", columnDefinition = "jsonb")
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "settings")
     private String settings;
 
-    @Column(name = "social_links", columnDefinition = "jsonb")
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "social_links")
     private String socialLinks;
 
     @Column(name = "rejection_reason", length = 1000)
