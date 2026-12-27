@@ -1,6 +1,14 @@
 /* Global styles */
 @import "tailwindcss";
 
+/*
+ * Tailwind v4 does not auto-detect the class names embedded in Angular's
+ * .ts inline templates during the esbuild CLI build, so utilities are missing
+ * from the compiled CSS. Point it at every candidate source explicitly.
+ */
+@source "./**/*.{ts,html,scss,css}";
+@source "./index.html";
+
 @layer base {
   html, body {
     height: 100%;
@@ -10,15 +18,35 @@
   }
 }
 
-/* Material theme overrides */
-@layer components {
-  .mat-toolbar {
-    @apply bg-slate-900 text-white shadow-sm;
-  }
+/*
+ * Material (MDC) overrides — intentionally UNLAYERED.
+ *
+ * The prebuilt Material theme (indigo-pink.css) is unlayered and drives the
+ * toolbar through the `--mat-toolbar-container-*` CSS custom properties.
+ * Unlayered author declarations always beat @layer declarations in the
+ * cascade, and this file is loaded after the theme in angular.json, so these
+ * rules must stay top-level (not inside @layer) and target the same selectors
+ * with a tie-broken-by-source-order win.
+ */
+.mat-toolbar.mat-primary, .mat-mdc-toolbar.mat-primary {
+  --mat-toolbar-container-background-color: #0f172a; /* slate-900 */
+  --mat-toolbar-container-text-color: #ffffff;
+  background-color: #0f172a;
+  color: #ffffff;
+}
 
-  .mat-mdc-button, .mat-mdc-raised-button, .mat-mdc-unelevated-button, .mat-mdc-outlined-button {
-    @apply font-medium tracking-wide;
-  }
+.mat-mdc-button, .mat-mdc-raised-button, .mat-mdc-unelevated-button, .mat-mdc-outlined-button {
+  font-weight: 500;
+  letter-spacing: 0.015em;
+}
+
+/* Retune Material's accent (default indigo-pink theme = hot pink #ff4081) to a
+ * violet that harmonizes with the slate-900 toolbar and indigo primary. */
+.mat-mdc-raised-button.mat-accent {
+  --mdc-protected-button-container-color: #4f46e5; /* indigo-600 */
+}
+.mat-mdc-unelevated-button.mat-accent {
+  --mdc-filled-button-container-color: #4f46e5;
 }
 
 /* Layout helpers */

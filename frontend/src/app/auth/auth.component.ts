@@ -22,13 +22,13 @@ import { errText } from '../shared/http.util';
   template: `
     <div class="flex justify-center items-center min-h-[80vh] px-4">
       <mat-card class="w-full max-w-md p-6 shadow-xl rounded-2xl bg-white">
-        <mat-card-header class="mb-6 flex flex-col items-center">
-          <div class="bg-indigo-100 p-3 rounded-full mb-2">
+        <div class="flex flex-col items-center mb-6">
+          <div class="bg-indigo-100 p-3 rounded-full mb-3">
             <mat-icon class="text-indigo-600">lock</mat-icon>
           </div>
-          <mat-card-title class="text-2xl font-bold text-gray-800">Connexion</mat-card-title>
-          <p class="text-sm text-gray-500 mt-1">Accédez à votre espace Marketplace</p>
-        </mat-card-header>
+          <h2 class="text-2xl font-bold text-slate-800 m-0">Connexion</h2>
+          <p class="text-sm text-gray-500 mt-1 mb-0">Accédez à votre espace Marketplace</p>
+        </div>
 
         <mat-card-content>
           <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="flex flex-col space-y-4">
@@ -116,13 +116,13 @@ export class LoginComponent {
   template: `
     <div class="flex justify-center items-center min-h-[85vh] px-4">
       <mat-card class="w-full max-w-lg p-6 shadow-xl rounded-2xl bg-white">
-        <mat-card-header class="mb-6 flex flex-col items-center">
-          <div class="bg-emerald-100 p-3 rounded-full mb-2">
+        <div class="flex flex-col items-center mb-6">
+          <div class="bg-emerald-100 p-3 rounded-full mb-3">
             <mat-icon class="text-emerald-600">person_add</mat-icon>
           </div>
-          <mat-card-title class="text-2xl font-bold text-gray-800">Inscription</mat-card-title>
-          <p class="text-sm text-gray-500 mt-1">Rejoignez la Marketplace multi-boutiques</p>
-        </mat-card-header>
+          <h2 class="text-2xl font-bold text-slate-800 m-0">Inscription</h2>
+          <p class="text-sm text-gray-500 mt-1 mb-0">Rejoignez la Marketplace multi-boutiques</p>
+        </div>
 
         <mat-card-content>
           <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="flex flex-col space-y-4">

@@ -6,6 +6,7 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.server.reactive.ServerHttpRequest;
@@ -36,9 +37,8 @@ public class JwtAuthenticationGatewayFilter extends
     public org.springframework.cloud.gateway.filter.GatewayFilter apply(Config config) {
         return (exchange, chain) -> {
             ServerHttpRequest request = exchange.getRequest();
-            String path = request.getPath().value();
 
-            if (isPublicPath(path)) {
+            if (isPublicPath(exchange)) {
                 return chain.filter(exchange);
             }
 
@@ -81,12 +81,35 @@ public class JwtAuthenticationGatewayFilter extends
         };
     }
 
-    private boolean isPublicPath(String path) {
-        return path.startsWith("/actuator/")
+    /**
+     * Public endpoints: the auth flow plus the read-only browsing resources
+     * (catalog, stores, reviews) that the services expose anonymously.
+     * Write endpoints are NOT whitelisted here — they still carry the Bearer
+     * token and are authorized at the service level.
+     */
+    private boolean isPublicPath(ServerWebExchange exchange) {
+        String path = exchange.getRequest().getPath().value();
+
+        if (path.startsWith("/actuator/")
                 || path.startsWith("/swagger-ui")
                 || path.startsWith("/v3/api-docs")
                 || path.equals("/error")
-                || path.startsWith("/api/v1/auth/");
+                || path.startsWith("/api/v1/auth/")) {
+            return true;
+        }
+
+        if (exchange.getRequest().getMethod() == HttpMethod.GET) {
+            // Resource roots without a trailing slash so the collection endpoint
+            // itself (e.g. /api/v1/products) matches too — these mirror each
+            // service's GET .../** permitAll rule.
+            return path.startsWith("/api/v1/categories")
+                    || path.startsWith("/api/v1/products")
+                    || path.startsWith("/api/v1/brands")
+                    || path.startsWith("/api/v1/collections")
+                    || path.startsWith("/api/v1/stores")
+                    || path.startsWith("/api/v1/reviews");
+        }
+        return false;
     }
 
     private Mono<Void> unauthorized(ServerWebExchange exchange, String message) {

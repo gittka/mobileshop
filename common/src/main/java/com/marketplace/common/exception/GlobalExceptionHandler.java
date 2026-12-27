@@ -34,7 +34,8 @@ public class GlobalExceptionHandler {
                         fieldError -> fieldError.getDefaultMessage(),
                         (existing, replacement) -> existing
                 ));
-        return ResponseEntity.badRequest().body(ApiResponse.error("Validation failed", "VALIDATION_ERROR"));
+        log.warn("Method argument validation failed: {}", errors);
+        return ResponseEntity.badRequest().body(ApiResponse.error("Validation failed", "VALIDATION_ERROR", errors));
     }
 
     @ExceptionHandler(BindException.class)
@@ -45,7 +46,8 @@ public class GlobalExceptionHandler {
                         fieldError -> fieldError.getDefaultMessage(),
                         (existing, replacement) -> existing
                 ));
-        return ResponseEntity.badRequest().body(ApiResponse.error("Binding failed", "BIND_ERROR"));
+        log.warn("Bind error: {}", errors);
+        return ResponseEntity.badRequest().body(ApiResponse.error("Binding failed", "BIND_ERROR", errors));
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
@@ -56,7 +58,8 @@ public class GlobalExceptionHandler {
                         violation -> violation.getMessage(),
                         (existing, replacement) -> existing
                 ));
-        return ResponseEntity.badRequest().body(ApiResponse.error("Constraint violation", "CONSTRAINT_VIOLATION"));
+        log.warn("Constraint violation: {}", errors);
+        return ResponseEntity.badRequest().body(ApiResponse.error("Constraint violation", "CONSTRAINT_VIOLATION", errors));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

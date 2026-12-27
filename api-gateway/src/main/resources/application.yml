@@ -29,6 +29,11 @@ spring:
             allowedHeaders: "*"
             allowCredentials: true
             maxAge: 3600
+            exposedHeaders:
+              - Authorization
+              - Content-Type
+              - X-Total-Count
+              - X-Page-Count
 
   security:
     oauth2:
